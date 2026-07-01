@@ -39,6 +39,15 @@ function copyAssets(pluginDir, outDir) {
 	}
 }
 
+// esbuild가 JS 엔트리에서 import한 CSS를 <name>.css로 내보낸다(main.js → main.css).
+// Obsidian은 styles.css만 자동 로드하므로 빌드 후 이름을 맞춰 복사한다.
+// (이 저장소는 "패키지 CSS 번들" 방식만 쓴다 — pluginDir에 정적 styles.css를 직접 두는
+// 플러그인이 생기면 이 복사와 충돌하니 주의할 것.)
+function copyBundledCss(outDir) {
+	const bundled = join(outDir, "main.css");
+	if (existsSync(bundled)) copyFileSync(bundled, join(outDir, "styles.css"));
+}
+
 // dev 모드 전용: 정적 에셋(styles.css 등)은 esbuild 빌드 그래프에 없어
 // watch에 안 걸린다. 플러그인 폴더를 직접 감시해 에셋이 바뀌면 dist로 복사한다.
 // (디렉터리 감시라 에디터의 atomic save(rename)에도 동작한다.)
@@ -66,7 +75,10 @@ export async function createPluginBuild({ pluginDir, production = false }) {
 	const copyAssetsPlugin = {
 		name: "copy-obsidian-assets",
 		setup(build) {
-			build.onEnd(() => copyAssets(pluginDir, outDir));
+			build.onEnd(() => {
+				copyAssets(pluginDir, outDir);
+				copyBundledCss(outDir);
+			});
 		},
 	};
 

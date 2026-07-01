@@ -1,3 +1,4 @@
+import "@chanooda/mdx/styles.css";
 import { Notice, Plugin } from "obsidian";
 
 export default class MdxPreviewPlugin extends Plugin {
