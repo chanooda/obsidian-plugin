@@ -15,7 +15,8 @@
 		"@chanooda/mdx": "^0.1.0",
 		"@mdx-js/mdx": "^3.1.1",
 		"react": "^18.3.1",
-		"react-dom": "^18.3.1"
+		"react-dom": "^18.3.1",
+		"rehype-pretty-code": "^0.14.3"
 	},
 	"devDependencies": {
 		"@repo/config": "workspace:*",
