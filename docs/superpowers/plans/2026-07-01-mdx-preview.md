@@ -380,6 +380,18 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
 - Create: `plugins/mdx-preview/src/MdxApp.tsx`
 - Create: `plugins/mdx-preview/src/format-error.ts`
 - Create: `plugins/mdx-preview/src/format-error.test.ts`
+- Modify: `plugins/mdx-preview/package.json` — `rehype-pretty-code` 직접 의존 추가
+- Modify: `plugins/mdx-preview/tsconfig.json` — `moduleResolution: "bundler"` 추가
+
+**설치/설정 보강 (구현 중 발견):**
+- 자체 컴파일 파이프라인이 `rehype-pretty-code`를 직접 import하므로 `dependencies`에 추가해야
+  한다(pnpm strict 레이아웃에선 `@chanooda/mdx`의 전이 의존을 못 씀). `@chanooda/mdx`가 쓰는
+  `^0.14.3`에 맞춘다. 추가 후 `pnpm install`.
+- `@chanooda/mdx`의 subpath `exports`(`/config`·`/components`·`/react`)를 tsc가 해석하려면
+  `moduleResolution: "node"`(공유 base)로는 안 되고 `"bundler"`가 필요하다. **공유 base를
+  건드리지 않고** 플러그인 `tsconfig.json`의 `compilerOptions`에 `"moduleResolution": "bundler"`를
+  더한다(이미 `jsx` override가 있는 파일 — 다른 플러그인에 영향 없음). esbuild 빌드는 자체 해석이라
+  이 변경과 무관하며, 이 설정은 tsc 타입체크 전용이다.
 
 **Interfaces:**
 - Consumes: `@mdx-js/mdx`(`evaluate`), `react/jsx-runtime`, `@chanooda/mdx/config`(`remarkPlugins`, `rehypePrettyCodeOptions`), `@chanooda/mdx/components`(`presentationalComponents`), `@chanooda/mdx/react`(`GitHubRepo`, `XPost`), `rehype-pretty-code`.
