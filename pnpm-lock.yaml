@@ -88,8 +88,8 @@ importers:
   plugins/mdx-preview:
     dependencies:
       '@chanooda/mdx':
-        specifier: ^0.1.0
-        version: 0.1.0(@mdx-js/mdx@3.1.1)(next-mdx-remote@6.0.0(@types/react@18.3.31)(react@18.3.1))(next@16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^0.1.1
+        version: 0.1.1(@mdx-js/mdx@3.1.1)(next-mdx-remote@6.0.0(@types/react@18.3.31)(react@18.3.1))(next@16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@mdx-js/mdx':
         specifier: ^3.1.1
         version: 3.1.1
@@ -135,21 +135,14 @@ packages:
     resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
     engines: {node: '>=6.9.0'}
 
-  '@chanooda/mdx@0.1.0':
-    resolution: {integrity: sha512-dk3Pd3dvmpvluoV2py5C57u0Jx9bQAdw4iJ8jifov+LedIXuJSK/0YHfDBVxyaI7/iMkZwqILpnC70PO13or9A==, tarball: https://npm.pkg.github.com/download/@chanooda/mdx/0.1.0/d6ec15504a2f9c8c3c13f0295a8076605eb52c9d}
+  '@chanooda/mdx@0.1.1':
+    resolution: {integrity: sha512-K9dbIP3CWPwFmTxQGZtbIIXzdCTfKfOR4cfbSYPLGg+fnN3SMEwQtJsXptAUHe8gXwcjoqeHNAqvuROHzWRnCg==, tarball: https://npm.pkg.github.com/download/@chanooda/mdx/0.1.1/28cdf26ba614afbaeed0e4326d8a3cc5c51030c4}
     peerDependencies:
       '@mdx-js/mdx': '>=3'
       next: '>=14'
       next-mdx-remote: '>=5'
       react: '>=18'
       react-dom: '>=18'
-    peerDependenciesMeta:
-      '@mdx-js/mdx':
-        optional: true
-      next:
-        optional: true
-      next-mdx-remote:
-        optional: true
 
   '@codemirror/state@6.5.0':
     resolution: {integrity: sha512-MwBHVK60IiIHDcoMet78lxt6iw5gJOGSbNbOIVBHWVXIH4/Nq1+GQgLLGgI1KlnN86WDXsPudVaqYHKBIx7Eyw==}
@@ -1738,26 +1731,23 @@ snapshots:
       '@babel/helper-validator-identifier': 7.29.7
       js-tokens: 4.0.0
       picocolors: 1.1.1
-    optional: true
 
-  '@babel/helper-validator-identifier@7.29.7':
-    optional: true
+  '@babel/helper-validator-identifier@7.29.7': {}
 
-  '@chanooda/mdx@0.1.0(@mdx-js/mdx@3.1.1)(next-mdx-remote@6.0.0(@types/react@18.3.31)(react@18.3.1))(next@16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@chanooda/mdx@0.1.1(@mdx-js/mdx@3.1.1)(next-mdx-remote@6.0.0(@types/react@18.3.31)(react@18.3.1))(next@16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
+      '@mdx-js/mdx': 3.1.1
       '@radix-ui/react-icons': 1.3.2(react@18.3.1)
       '@shikijs/transformers': 4.3.0
       lucide-react: 0.577.0(react@18.3.1)
+      next: 16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      next-mdx-remote: 6.0.0(@types/react@18.3.31)(react@18.3.1)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-tweet: 3.3.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       rehype-pretty-code: 0.14.3(shiki@4.3.0)
       remark-gfm: 4.0.1
       shiki: 4.3.0
-    optionalDependencies:
-      '@mdx-js/mdx': 3.1.1
-      next: 16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      next-mdx-remote: 6.0.0(@types/react@18.3.31)(react@18.3.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -2051,10 +2041,8 @@ snapshots:
       '@types/mdx': 2.0.14
       '@types/react': 18.3.31
       react: 18.3.1
-    optional: true
 
-  '@next/env@16.2.9':
-    optional: true
+  '@next/env@16.2.9': {}
 
   '@next/swc-darwin-arm64@16.2.9':
     optional: true
@@ -2207,7 +2195,6 @@ snapshots:
   '@swc/helpers@0.5.15':
     dependencies:
       tslib: 2.8.1
-    optional: true
 
   '@swc/helpers@0.5.23':
     dependencies:
@@ -2336,15 +2323,13 @@ snapshots:
 
   bail@2.0.2: {}
 
-  baseline-browser-mapping@2.10.40:
-    optional: true
+  baseline-browser-mapping@2.10.40: {}
 
   builtin-modules@3.3.0: {}
 
   cac@6.7.14: {}
 
-  caniuse-lite@1.0.30001800:
-    optional: true
+  caniuse-lite@1.0.30001800: {}
 
   ccount@2.0.1: {}
 
@@ -2366,8 +2351,7 @@ snapshots:
 
   check-error@2.1.3: {}
 
-  client-only@0.0.1:
-    optional: true
+  client-only@0.0.1: {}
 
   clsx@2.1.1: {}
 
@@ -3092,7 +3076,6 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
-    optional: true
 
   next@16.2.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
@@ -3117,7 +3100,6 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
       - babel-plugin-macros
-    optional: true
 
   obsidian@1.13.1(@codemirror/state@6.5.0)(@codemirror/view@6.38.6):
     dependencies:
@@ -3161,7 +3143,6 @@ snapshots:
       nanoid: 3.3.12
       picocolors: 1.1.1
       source-map-js: 1.2.1
-    optional: true
 
   postcss@8.5.15:
     dependencies:
@@ -3405,7 +3386,6 @@ snapshots:
     dependencies:
       client-only: 0.0.1
       react: 18.3.1
-    optional: true
 
   swr@2.4.2(react@18.3.1):
     dependencies:
@@ -3469,7 +3449,6 @@ snapshots:
       '@types/unist': 3.0.3
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.0.2
-    optional: true
 
   unist-util-stringify-position@4.0.0:
     dependencies:
@@ -3499,7 +3478,6 @@ snapshots:
     dependencies:
       vfile: 6.0.3
       yaml: 2.9.0
-    optional: true
 
   vfile-message@4.0.3:
     dependencies:
@@ -3582,7 +3560,6 @@ snapshots:
       siginfo: 2.0.0
       stackback: 0.0.2
 
-  yaml@2.9.0:
-    optional: true
+  yaml@2.9.0: {}
 
   zwitch@2.0.4: {}
