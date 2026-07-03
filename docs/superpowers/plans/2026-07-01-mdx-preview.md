@@ -675,15 +675,18 @@ git commit -m "feat(mdx-preview): 사이드 패널 뷰 + React root 마운트"
 `plugins/mdx-preview/src/is-mdx-file.test.ts`:
 ```ts
 import { describe, expect, it } from "vitest";
-import { TFile } from "obsidian";
 import { isMdxFile } from "./is-mdx-file";
 
+// isMdxFile은 { extension } 구조만 읽으므로, 빌드 tsc가 실제 obsidian 타입으로
+// 검사하는 TFile을 생성하지 않고 구조적 객체로 테스트한다(daily-calendar 선례).
+// (obsidian TFile 생성자는 실제 타입상 0-arg라 vitest mock과 달라 빌드 tsc에서 TS2554)
 describe("isMdxFile", () => {
 	it("확장자가 mdx면 true", () => {
-		expect(isMdxFile(new TFile("a.mdx", "mdx"))).toBe(true);
+		expect(isMdxFile({ extension: "mdx" })).toBe(true);
 	});
 	it("md/기타/널은 false", () => {
-		expect(isMdxFile(new TFile("a.md", "md"))).toBe(false);
+		expect(isMdxFile({ extension: "md" })).toBe(false);
+		expect(isMdxFile({ extension: "txt" })).toBe(false);
 		expect(isMdxFile(null)).toBe(false);
 	});
 });
