@@ -41,6 +41,7 @@ export class MdxPreviewView extends ItemView {
 
 	// vault 테마 변수를 --mdx-*로 미러링. css-change 시 다시 호출된다.
 	refreshTheme() {
+		if (!this.host) return;
 		const read = (name: string) =>
 			getComputedStyle(document.body).getPropertyValue(name);
 		applyThemeVars(this.host, mdxThemeVars(read));
