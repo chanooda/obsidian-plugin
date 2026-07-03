@@ -90,6 +90,10 @@ export async function createPluginBuild({ pluginDir, production = false }) {
 		format: "cjs",
 		target: "es2018",
 		logLevel: "info",
+		// React 등은 process.env.NODE_ENV로 dev/prod 분기한다. esbuild가 자동 주입하지
+		// 않으므로 명시해 준다 — 프로덕션은 dev 코드/경고를 tree-shake하고(번들 축소),
+		// React가 프로덕션 모드로 동작해 StrictMode의 effect 중복 호출도 사라진다.
+		define: { "process.env.NODE_ENV": production ? '"production"' : '"development"' },
 		sourcemap: production ? false : "inline",
 		treeShaking: true,
 		outfile: join(outDir, "main.js"),
