@@ -382,6 +382,7 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
 - Create: `plugins/mdx-preview/src/format-error.test.ts`
 - Modify: `plugins/mdx-preview/package.json` — `rehype-pretty-code` 직접 의존 추가
 - Modify: `plugins/mdx-preview/tsconfig.json` — `moduleResolution: "bundler"` 추가
+- Create: `plugins/mdx-preview/src/chanooda-mdx-react.d.ts` — `/react` 타입 shim (업스트림 dts 누락 보완)
 
 **설치/설정 보강 (구현 중 발견):**
 - 자체 컴파일 파이프라인이 `rehype-pretty-code`를 직접 import하므로 `dependencies`에 추가해야
@@ -392,6 +393,11 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
   건드리지 않고** 플러그인 `tsconfig.json`의 `compilerOptions`에 `"moduleResolution": "bundler"`를
   더한다(이미 `jsx` override가 있는 파일 — 다른 플러그인에 영향 없음). esbuild 빌드는 자체 해석이라
   이 변경과 무관하며, 이 설정은 tsc 타입체크 전용이다.
+- **업스트림 dts 누락 보완:** `@chanooda/mdx@0.1.0`은 `/react` 서브패스의 `.d.ts`를 배포하지
+  않는다(`dist/react`에 `.js`만 존재 → tsc TS7016). 런타임은 esbuild가 `.js`를 정상 해석하므로,
+  우리가 쓰는 `GitHubRepo`·`XPost`만 최소 타입으로 선언하는 앰비언트 shim
+  (`src/chanooda-mdx-react.d.ts`)을 둔다. **후속 권장:** `@chanooda/mdx`에서 `/react` dts
+  생성을 고쳐 재배포하면(tsup dts + `"use client"` 처리) 이 shim을 삭제한다.
 
 **Interfaces:**
 - Consumes: `@mdx-js/mdx`(`evaluate`), `react/jsx-runtime`, `@chanooda/mdx/config`(`remarkPlugins`, `rehypePrettyCodeOptions`), `@chanooda/mdx/components`(`presentationalComponents`), `@chanooda/mdx/react`(`GitHubRepo`, `XPost`), `rehype-pretty-code`.
