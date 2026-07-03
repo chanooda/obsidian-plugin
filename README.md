@@ -11,7 +11,8 @@ Turborepo + pnpm monorepo for managing multiple Obsidian plugins in one reposito
 │   └── shared/          # @repo/shared — code shared across plugins
 ├── plugins/
 │   ├── daily-calendar/  # Calendar + daily-note plugin
-│   └── hello-world/     # Example plugin using @repo/shared
+│   ├── hello-world/     # Example plugin using @repo/shared
+│   └── mdx-preview/     # .mdx file preview in a sidebar panel (desktop only)
 └── scripts/
     └── deploy.mjs       # Symlink each plugin's dist/ into your vault
 ```
@@ -30,6 +31,14 @@ linked into the vault with symlinks so Obsidian loads them.
 ```bash
 pnpm install
 ```
+
+`mdx-preview` depends on `@chanooda/mdx`, which is published to GitHub Packages
+rather than the public npm registry. The root `.npmrc` maps the `@chanooda`
+scope to `https://npm.pkg.github.com` and authenticates via the
+`GITHUB_AUTH_TOKEN` environment variable. Set a GitHub token with `read:packages`
+scope as `GITHUB_AUTH_TOKEN` in your shell (or `~/.npmrc`) before running
+`pnpm install`. CI authenticates automatically with an injected token
+(`packages: read`).
 
 ## Common commands
 

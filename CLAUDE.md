@@ -11,7 +11,8 @@ packages/
 └── shared/    @repo/shared — 플러그인 간 공유 코드
 plugins/
 ├── daily-calendar/   캘린더 + 데일리 노트 (iCloud 동기화)
-└── hello-world/      @repo/shared 사용 예제
+├── hello-world/      @repo/shared 사용 예제
+└── mdx-preview/      .mdx 파일 사이드 패널 미리보기 (데스크톱 전용)
 scripts/
 └── deploy.mjs        각 플러그인 dist/를 vault에 심링크
 ```
@@ -31,6 +32,14 @@ OBSIDIAN_VAULT=/path pnpm deploy:vault   # 다른 테스트 vault로 1회 지정
 ```
 
 플러그인 하나만 작업할 때는 `pnpm --filter <plugin-name> <script>`를 쓴다.
+
+### GitHub Packages 인증 (mdx-preview 필수)
+
+`mdx-preview`는 `@chanooda/mdx`(GitHub Packages)에 의존한다. `pnpm install`이 이 패키지를 받으려면:
+
+- 루트 `.npmrc`가 `@chanooda:registry=https://npm.pkg.github.com`로 스코프를 매핑하고 `${GITHUB_AUTH_TOKEN}`으로 인증한다.
+- `read:packages` 권한의 GitHub 토큰을 환경변수 `GITHUB_AUTH_TOKEN`으로 셸(또는 `~/.npmrc`)에 설정해야 한다.
+- CI는 워크플로에 주입된 토큰(`packages: read`)으로 자동 인증한다. 자세한 내용은 `plugins/mdx-preview/CLAUDE.md` 참고.
 
 ### 테스트 vault 규칙 (로컬 배포는 테스트 전용)
 
