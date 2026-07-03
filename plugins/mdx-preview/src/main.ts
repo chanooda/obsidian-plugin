@@ -32,6 +32,12 @@ export default class MdxPreviewPlugin extends Plugin {
 			name: "MDX 미리보기 열기",
 			callback: () => void this.activateView(),
 		});
+		// Obsidian 기본 "새 노트"는 .md만 만들므로, .mdx 생성 명령을 따로 제공한다.
+		this.addCommand({
+			id: "create-mdx-file",
+			name: "새 MDX 파일 만들기",
+			callback: () => void this.createMdxFile(),
+		});
 
 		// 활성 파일 전환 시 즉시 반영.
 		this.registerEvent(
@@ -63,6 +69,24 @@ export default class MdxPreviewPlugin extends Plugin {
 
 	onunload() {
 		if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
+	}
+
+	// 활성 파일 폴더(없으면 vault 루트)에 새 .mdx를 만들어 열고 미리보기까지 띄운다.
+	private async createMdxFile() {
+		const parent = this.app.workspace.getActiveFile()?.parent;
+		const dir = parent && parent.path !== "/" ? `${parent.path}/` : "";
+		let path = `${dir}제목 없는 MDX.mdx`;
+		for (let i = 1; this.app.vault.getAbstractFileByPath(path); i++) {
+			path = `${dir}제목 없는 MDX ${i}.mdx`;
+		}
+		try {
+			const file = await this.app.vault.create(path, "# 제목\n\n");
+			await this.app.workspace.getLeaf(true).openFile(file);
+			void this.activateView();
+		} catch (err) {
+			console.error("[mdx-preview] .mdx 파일 생성 실패", err);
+			new Notice("MDX 파일을 만들지 못했습니다.");
+		}
 	}
 
 	private async activateView() {
