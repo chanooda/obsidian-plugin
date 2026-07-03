@@ -5,6 +5,10 @@
 #      Permissions: Contents = Read and write.
 #   2. 이 repo Settings → Secrets and variables → Actions에
 #      VAULT_REPO_TOKEN 이라는 이름으로 PAT 저장.
+#
+# `@chanooda/mdx`(GitHub Packages)는 동일 소유자 패키지이므로 Actions 기본
+# GITHUB_TOKEN(packages: read)으로 설치된다. 실패 시 read:packages 권한의
+# PAT를 별도 secret으로 추가하고 GITHUB_AUTH_TOKEN에 매핑한다.
 name: Deploy plugins to vault
 
 on:
@@ -19,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: deploy-vault
@@ -42,6 +47,8 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build plugins
         run: pnpm build
