@@ -1,6 +1,7 @@
 # CLAUDE.md — mdx-preview
 
 이 플러그인에서 작업할 때의 가이드. 루트 `CLAUDE.md`의 공통 규칙도 함께 따른다.
+제품/사용 가이드는 `README.md` 참고.
 
 ## 한 줄 요약
 
@@ -26,6 +27,17 @@ src/
 ├── is-mdx-file.ts        TFile → .mdx 여부 판별(순수 함수)
 ├── theme.ts              vault 테마 변수 읽기 → --mdx-* 매핑(순수 함수) + DOM 적용
 └── __mocks__/obsidian.ts 테스트용 obsidian 모킹
+```
+
+## 명령어
+
+루트에서 turbo로 돌리는 게 기본이지만, 이 플러그인만 빠르게 보려면:
+
+```bash
+pnpm --filter mdx-preview test        # vitest 1회 실행
+pnpm --filter mdx-preview test --watch
+pnpm --filter mdx-preview build       # tsc 타입체크 + esbuild 프로덕션 번들
+pnpm --filter mdx-preview dev         # watch 빌드
 ```
 
 ## 렌더링: 왜 자체 컴파일하는가
@@ -97,3 +109,5 @@ src/
 - **컴파일 파이프라인(remark/rehype/컴포넌트) 변경** → `MdxApp.tsx`. `@chanooda/mdx`의 `/config`,
   `/components`, `/react` export가 바뀌면 여기서 갱신해야 패키지 소비처와 렌더가 어긋나지 않는다.
 - **에러 배너 문구/포맷 변경** → `format-error.ts`의 `formatCompileError` + 테스트.
+- **"새 MDX 파일 만들기" 동작 변경**(생성 위치, 기본 이름/템플릿, 중복 이름 넘버링) → `main.ts`의
+  `createMdxFile`. 순수 로직으로 뽑혀 있지 않으니 이 함수 자체를 직접 고친다.
