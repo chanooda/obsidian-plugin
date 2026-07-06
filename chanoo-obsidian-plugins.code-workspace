@@ -17,6 +17,10 @@
 			"path": "plugins/daily-calendar"
 		},
 		{
+			"name": "👀 mdx-preview",
+			"path": "plugins/mdx-preview"
+		},
+		{
 			"name": "👋 hello-world",
 			"path": "plugins/hello-world"
 		}
