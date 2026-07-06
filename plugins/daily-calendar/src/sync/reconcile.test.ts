@@ -82,12 +82,23 @@ describe("reconcile", () => {
 		expect(actions).toContainEqual({ type: "pull", event: expect.objectContaining({ title: "원격수정" }) });
 	});
 
-	it("로컬에서 삭제(스냅샷 있음, 로컬 없음)되면 delete-remote", () => {
+	it("로컬 원천 일정을 로컬에서 삭제하면 delete-remote", () => {
+		const uid = "f@daily-calendar";
 		const actions = run({
-			remote: [ev("f", "원본")],
-			records: [rec("f", "원본")],
+			remote: [ev(uid, "원본")],
+			records: [rec(uid, "원본")],
 		});
-		expect(actions).toContainEqual({ type: "delete-remote", uid: "f" });
+		expect(actions).toContainEqual({ type: "delete-remote", uid });
+	});
+
+	it("외부 원천 일정을 로컬에서 삭제하면 삭제 대신 pull로 복원", () => {
+		const uid = "external-uid-123"; // 접미사 없음 = 외부 원천
+		const actions = run({
+			remote: [ev(uid, "원본")],
+			records: [rec(uid, "원본")],
+		});
+		expect(actions).toContainEqual({ type: "pull", event: expect.objectContaining({ uid }) });
+		expect(actions).not.toContainEqual({ type: "delete-remote", uid });
 	});
 
 	it("원격에서 삭제(스냅샷 있음, 원격 없음)되면 delete-local", () => {

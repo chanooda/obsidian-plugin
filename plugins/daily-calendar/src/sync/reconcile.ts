@@ -1,4 +1,5 @@
 import type { CalEvent, CalEventSnapshot, SyncRecord } from "../types";
+import { isLocalOrigin } from "../uid";
 
 export type SyncAction =
 	| { type: "push"; event: CalEvent }
@@ -64,9 +65,12 @@ export function reconcile(input: ReconcileInput): SyncAction[] {
 			continue;
 		}
 
-		// 삭제 판정: 스냅샷 있는데 한쪽이 사라짐.
+		// 삭제 판정: 스냅샷 있는데 로컬이 사라짐.
 		if (record && !local && remote) {
-			actions.push({ type: "delete-remote", uid });
+			// 외부 원천(remote-origin) 일정은 노트에서 지워도 삭제하지 않고 pull로 되살린다.
+			// 로컬 원천 일정만 노트 삭제가 원격 삭제로 전파된다.
+			if (isLocalOrigin(uid)) actions.push({ type: "delete-remote", uid });
+			else actions.push({ type: "pull", event: remote });
 			continue;
 		}
 		if (record && local && !remote) {
