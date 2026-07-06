@@ -89,6 +89,7 @@ describe("reconcile", () => {
 			records: [rec(uid, "원본")],
 		});
 		expect(actions).toContainEqual({ type: "delete-remote", uid });
+		expect(actions).not.toContainEqual({ type: "pull", event: expect.objectContaining({ uid }) });
 	});
 
 	it("외부 원천 일정을 로컬에서 삭제하면 삭제 대신 pull로 복원", () => {
@@ -107,6 +108,15 @@ describe("reconcile", () => {
 			records: [rec("g", "원본")],
 		});
 		expect(actions).toContainEqual({ type: "delete-local", uid: "g" });
+	});
+
+	it("로컬 원천 일정이 원격에서 삭제되면 delete-local (origin 무관)", () => {
+		const uid = "g@daily-calendar";
+		const actions = run({
+			local: [ev(uid, "원본")],
+			records: [rec(uid, "원본")],
+		});
+		expect(actions).toContainEqual({ type: "delete-local", uid });
 	});
 
 	it("변경 없으면 액션 없음", () => {
