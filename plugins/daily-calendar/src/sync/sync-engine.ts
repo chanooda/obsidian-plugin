@@ -4,6 +4,7 @@ import { CalDavClient } from "../ical/caldav-client";
 import { buildICS, parseVEvent } from "../ical/ics";
 import { dailyNotePath } from "../daily-note-path";
 import { ensureParentFolders } from "../vault-utils";
+import { LOCAL_UID_SUFFIX } from "../uid";
 import { EventStore } from "./event-store";
 import { reconcile, snapshotOf } from "./reconcile";
 import {
@@ -110,7 +111,7 @@ function genLocalId(): string {
 	return `ic-${randomToken().replace(/-/g, "").slice(0, 12)}`;
 }
 function genUid(): string {
-	return `${randomToken()}@daily-calendar`;
+	return `${randomToken()}${LOCAL_UID_SUFFIX}`;
 }
 
 export interface SyncEngineConfig {
