@@ -52,6 +52,12 @@ jobs:
 
       - name: Build plugins
         run: pnpm build
+        env:
+          # daily-calendar가 빌드 시 번들에 주입하는 Google OAuth 자격증명.
+          # 이 repo Settings → Secrets and variables → Actions에 등록한다.
+          # 미설정이면 빈 값으로 빌드되어 사용자가 설정에서 직접 입력하는 방식으로 폴백된다.
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
 
       - name: Checkout vault repo
         uses: actions/checkout@v4

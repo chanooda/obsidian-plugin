@@ -1,11 +1,11 @@
 {
-	"id": "mdx-preview",
-	"name": "MDX Preview",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
-	"description": ".mdx 파일을 사이드 패널에서 MDX로 렌더해 미리봅니다.",
-	"author": "smiledragon-fe",
-	"authorUrl": "",
-	"fundingUrl": "",
-	"isDesktopOnly": true
+  "id": "mdx-preview",
+  "name": "MDX Preview",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": ".mdx 파일을 사이드 패널에서 MDX로 렌더해 미리봅니다.",
+  "author": "chanooda",
+  "authorUrl": "",
+  "fundingUrl": "",
+  "isDesktopOnly": true
 }

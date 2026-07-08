@@ -67,9 +67,10 @@ function watchAssets(pluginDir, outDir) {
 
 /**
  * Build an Obsidian plugin with the shared configuration.
- * @param {{ pluginDir: string, production?: boolean }} options
+ * @param {{ pluginDir: string, production?: boolean, define?: Record<string, string> }} options
+ *   define: 이 플러그인에만 주입할 빌드 상수(예: 빌드 시 env 치환). 공용 default에 병합된다.
  */
-export async function createPluginBuild({ pluginDir, production = false }) {
+export async function createPluginBuild({ pluginDir, production = false, define = {} }) {
 	const outDir = join(pluginDir, "dist");
 
 	const copyAssetsPlugin = {
@@ -86,14 +87,16 @@ export async function createPluginBuild({ pluginDir, production = false }) {
 		banner: { js: banner },
 		entryPoints: [join(pluginDir, "src/main.ts")],
 		bundle: true,
-		external: [...OBSIDIAN_EXTERNALS, ...builtins],
+		// Node builtins는 번들하지 않는다. `builtin-modules`는 bare 이름(http)만 주므로
+		// `node:` 접두 형태(node:http)도 함께 external 처리한다.
+		external: [...OBSIDIAN_EXTERNALS, ...builtins, ...builtins.map((m) => `node:${m}`)],
 		format: "cjs",
 		target: "es2018",
 		logLevel: "info",
 		// React 등은 process.env.NODE_ENV로 dev/prod 분기한다. esbuild가 자동 주입하지
 		// 않으므로 명시해 준다 — 프로덕션은 dev 코드/경고를 tree-shake하고(번들 축소),
 		// React가 프로덕션 모드로 동작해 StrictMode의 effect 중복 호출도 사라진다.
-		define: { "process.env.NODE_ENV": production ? '"production"' : '"development"' },
+		define: { "process.env.NODE_ENV": production ? '"production"' : '"development"', ...define },
 		sourcemap: production ? false : "inline",
 		treeShaking: true,
 		outfile: join(outDir, "main.js"),

@@ -76,7 +76,7 @@ export function parseCalendarList(doc: XMLDocument): CalendarRef[] {
 		const href = text(local(r as Element, "href"));
 		const name = text(local(r as Element, "displayname")) || href;
 		const color = text(local(r as Element, "calendar-color")) || undefined;
-		if (href) cals.push({ id: href, name, color });
+		if (href) cals.push({ id: href, name, provider: "caldav", color });
 	}
 	return cals;
 }

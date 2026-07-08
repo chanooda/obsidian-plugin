@@ -1,7 +1,6 @@
 import { Notice, TFile, type Vault } from "obsidian";
-import type { CalEvent, CalendarRef, NoteEvent } from "../types";
-import { CalDavClient } from "../ical/caldav-client";
-import { buildICS, parseVEvent } from "../ical/ics";
+import type { CalEvent, CalendarRef, NoteEvent, Provider } from "../types";
+import type { RemoteClient, RemoteRef } from "./remote-client";
 import { dailyNotePath } from "../daily-note-path";
 import { ensureParentFolders } from "../vault-utils";
 import { LOCAL_UID_SUFFIX } from "../uid";
@@ -79,15 +78,6 @@ function dayKey(d: Date): string {
 	return `${y}-${m}-${day}`;
 }
 
-/** Date를 CalDAV time-range용 UTC 문자열(YYYYMMDDTHHMMSSZ)로 변환. */
-function toCalDavUTC(d: Date): string {
-	const p = (n: number) => String(n).padStart(2, "0");
-	return (
-		`${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}` +
-		`T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`
-	);
-}
-
 /**
  * 동기화 시간 창을 계산한다. 너무 넓으면 과거 일정까지 노트로 쏟아지므로
  * 과거 3개월 ~ 미래 12개월로 제한한다. 로컬·원격 모두 이 창으로 필터해야
@@ -122,13 +112,26 @@ export interface SyncEngineConfig {
 }
 
 export class SyncEngine {
+	private clientsByProvider = new Map<Provider, RemoteClient>();
+
 	constructor(
 		private vault: Vault,
-		private client: CalDavClient,
+		clients: RemoteClient[],
 		private store: EventStore,
 		private config: SyncEngineConfig,
 		private persist: () => Promise<void>,
-	) {}
+	) {
+		for (const c of clients) this.clientsByProvider.set(c.provider, c);
+	}
+
+	/** calendarId → provider → 담당 client. 미설정 provider면 에러. */
+	private clientFor(calendarId: string): RemoteClient {
+		const provider =
+			this.config.calendars.find((c) => c.id === calendarId)?.provider ?? "caldav";
+		const client = this.clientsByProvider.get(provider);
+		if (!client) throw new Error(`"${provider}" 연동이 설정되지 않았습니다.`);
+		return client;
+	}
 
 	private calName(id: string): string {
 		return this.config.calendars.find((c) => c.id === id)?.name ?? "";
@@ -147,25 +150,27 @@ export class SyncEngine {
 	async syncAll(): Promise<void> {
 		try {
 			const { startDay, endDay } = syncWindow(new Date());
+			// 종료일 당일 이벤트까지 포함하도록 창 끝을 하루 더한다(범위 끝은 배타적).
 			const range = {
-				start: toCalDavUTC(startDay),
-				end: toCalDavUTC(new Date(endDay.getTime() + 24 * 60 * 60 * 1000)),
+				start: startDay,
+				end: new Date(endDay.getTime() + 24 * 60 * 60 * 1000),
 			};
 
 			// 1) 원격 수집(시간 창 내). 한 캘린더 실패가 전체를 막지 않게 격리.
+			//    캘린더별 provider로 담당 client를 골라 조회한다(iCloud·Google 혼재 가능).
+			//    성공적으로 조회한 캘린더만 기록한다 — 조회 실패/설정에서 사라진 캘린더는
+			//    원격 상태를 알 수 없으므로 reconcile 대상에서 제외한다(데이터 손실 방지).
 			const remote: CalEvent[] = [];
-			const remoteMeta = new Map<string, { href: string; etag: string }>();
+			const remoteMeta = new Map<string, RemoteRef>();
+			const fetchedCalendars = new Set<string>();
 			for (const cal of this.config.calendars) {
 				try {
-					const { items } = await this.client.fetchEvents(cal, range);
-					for (const it of items) {
-						if (it.deleted || !it.calendarData) continue;
-						const ev = parseVEvent(it.calendarData, cal.id);
-						if (ev) {
-							remote.push(ev);
-							remoteMeta.set(ev.uid, { href: it.href, etag: it.etag });
-						}
+					const fetched = await this.clientFor(cal.id).fetchEvents(cal, range);
+					for (const { event, ref } of fetched) {
+						remote.push(event);
+						remoteMeta.set(event.uid, ref);
 					}
+					fetchedCalendars.add(cal.id);
 				} catch (e) {
 					console.error(`캘린더 "${cal.name}" 조회 실패`, e);
 				}
@@ -179,33 +184,45 @@ export class SyncEngine {
 				endDay,
 			);
 
-			// 3) reconcile.
+			// 3) reconcile. 성공적으로 조회한 캘린더의 이벤트만 대상으로 한다.
+			//    조회에 실패했거나(일시적 인증·네트워크 오류) 설정에서 제거된 캘린더는
+			//    "원격에 없음 → 삭제"로 오인되면 안 되므로 local·records에서도 제외한다.
+			const authoritative = (calendarId: string) => fetchedCalendars.has(calendarId);
 			const actions = reconcile({
-				local,
+				local: local.filter((e) => authoritative(e.calendarId)),
 				remote,
-				records: this.store.all(),
+				records: this.store.all().filter((r) => authoritative(r.calendarId)),
 				localMtime: mtime,
 			});
 
-			// 4) 액션 실행.
+			// 4) 액션 실행. 한 건(한 provider) 실패가 나머지를 막지 않도록 격리한다.
+			let failed = 0;
 			for (const action of actions) {
-				if (action.type === "push") await this.doPush(action.event, hints.get(action.event.uid));
-				else if (action.type === "pull") await this.doPull(action.event, remoteMeta.get(action.event.uid));
-				else if (action.type === "delete-remote") await this.doDeleteRemote(action.uid);
-				else if (action.type === "delete-local") await this.doDeleteLocal(action.uid);
+				try {
+					if (action.type === "push") await this.doPush(action.event, hints.get(action.event.uid));
+					else if (action.type === "pull") await this.doPull(action.event, remoteMeta.get(action.event.uid));
+					else if (action.type === "delete-remote") await this.doDeleteRemote(action.uid);
+					else if (action.type === "delete-local") await this.doDeleteLocal(action.uid);
+				} catch (e) {
+					failed += 1;
+					console.error(`동기화 액션 실패 (${action.type})`, e);
+				}
 			}
 
 			await this.persist();
-			new Notice(`iCloud 동기화 완료 (${actions.length}건)`);
+			const ok = actions.length - failed;
+			new Notice(
+				failed ? `동기화 완료 (${ok}건, 실패 ${failed}건)` : `동기화 완료 (${ok}건)`,
+			);
 		} catch (e) {
 			console.error(e);
-			new Notice(`iCloud 동기화 실패: ${(e as Error).message}`);
+			new Notice(`동기화 실패: ${(e as Error).message}`);
 		}
 	}
 
 	private async collectLocal(
 		remote: CalEvent[],
-		remoteMeta: Map<string, { href: string; etag: string }>,
+		remoteMeta: Map<string, RemoteRef>,
 		startDay: Date,
 		endDay: Date,
 	): Promise<{
@@ -240,16 +257,17 @@ export class SyncEngine {
 			if (file.stat.mtime > mtime.getTime()) mtime = new Date(file.stat.mtime);
 			const content = await this.vault.cachedRead(file);
 			for (const ne of parseNoteEvents(content)) {
-				const calId = this.calIdByName(ne.calendarName);
 				const rec = ne.localId ? this.store.byLocalId(ne.localId) : undefined;
 
 				if (rec) {
-					// 정상: 기존 매핑 사용.
-					local.push(noteEventToCalEvent(ne, dayDate, rec.uid, calId));
+					// 정상: 기존 매핑 사용. calendarId는 기록된 값을 신뢰한다
+					// (이름으로 재계산하면 provider 간 동일 이름 충돌 시 소속이 흔들린다).
+					local.push(noteEventToCalEvent(ne, dayDate, rec.uid, rec.calendarId));
 					continue;
 				}
 
-				// 신규 후보 이벤트(아직 uid 미정).
+				// 신규 후보 이벤트(아직 uid 미정). 소속은 이름으로 결정.
+				const calId = this.calIdByName(ne.calendarName);
 				const candidate = noteEventToCalEvent(ne, dayDate, "", calId);
 
 				if (ne.localId) {
@@ -264,9 +282,7 @@ export class SyncEngine {
 							localId: ne.localId,
 							calendarId: matched.calendarId,
 							etag: meta?.etag ?? "",
-							href:
-								meta?.href ??
-								`${matched.calendarId}${encodeURIComponent(matched.uid)}.ics`,
+							href: meta?.id ?? "",
 							notePath: file.path,
 							snapshot: snapshotOf(matched),
 						});
@@ -295,10 +311,10 @@ export class SyncEngine {
 	): Promise<void> {
 		const existing = this.store.byUid(event.uid);
 		const localId = existing?.localId ?? hint?.newLocalId ?? genLocalId();
-		const ics = buildICS(event);
-		const href =
-			existing?.href ?? `${event.calendarId}${encodeURIComponent(event.uid)}.ics`;
-		const { etag } = await this.client.putEvent(href, ics, existing?.etag || undefined);
+		const prevRef: RemoteRef | undefined = existing
+			? { id: existing.href, etag: existing.etag }
+			: undefined;
+		const ref = await this.clientFor(event.calendarId).putEvent(event, prevRef);
 
 		const notePath =
 			existing?.notePath ?? hint?.notePath ?? this.notePath(dayKey(event.start));
@@ -309,17 +325,14 @@ export class SyncEngine {
 			uid: event.uid,
 			localId,
 			calendarId: event.calendarId,
-			etag,
-			href,
+			etag: ref.etag ?? "",
+			href: ref.id,
 			notePath,
 			snapshot: snapshotOf(event),
 		});
 	}
 
-	private async doPull(
-		event: CalEvent,
-		meta?: { href: string; etag: string },
-	): Promise<void> {
+	private async doPull(event: CalEvent, meta?: RemoteRef): Promise<void> {
 		const existing = this.store.byUid(event.uid);
 		const localId = existing?.localId ?? genLocalId();
 		const notePath = this.notePath(dayKey(event.start));
@@ -331,10 +344,7 @@ export class SyncEngine {
 			localId,
 			calendarId: event.calendarId,
 			etag: meta?.etag ?? existing?.etag ?? "",
-			href:
-				meta?.href ??
-				existing?.href ??
-				`${event.calendarId}${encodeURIComponent(event.uid)}.ics`,
+			href: meta?.id ?? existing?.href ?? "",
 			notePath,
 			snapshot: snapshotOf(event),
 		});
@@ -343,7 +353,10 @@ export class SyncEngine {
 	private async doDeleteRemote(uid: string): Promise<void> {
 		const rec = this.store.byUid(uid);
 		if (!rec) return;
-		await this.client.deleteEvent(rec.href, rec.etag || undefined);
+		await this.clientFor(rec.calendarId).deleteEvent(rec.calendarId, {
+			id: rec.href,
+			etag: rec.etag || undefined,
+		});
 		this.store.remove(uid);
 	}
 

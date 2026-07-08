@@ -1,10 +1,18 @@
-/** 연결된 iCloud 캘린더 한 개. */
+/** 원격 캘린더 제공자. 이벤트를 어느 client로 라우팅할지 결정한다. */
+export type Provider = "caldav" | "google";
+
+/** 연결된 원격 캘린더 한 개(iCloud CalDAV 또는 Google). */
 export interface CalendarRef {
-	/** CalDAV 컬렉션 URL의 경로 부분(고유 식별자). 예: "/123/calendars/work/" */
+	/**
+	 * 고유 식별자. CalDAV는 컬렉션 URL의 경로 부분(예: "/123/calendars/work/"),
+	 * Google은 calendarId(예: "abc@group.calendar.google.com").
+	 */
 	id: string;
 	/** 사람이 보는 이름. 예: "개인", "업무" */
 	name: string;
-	/** CalDAV calendar-color (#RRGGBB). 없으면 undefined. */
+	/** 이 캘린더가 속한 제공자. 없으면(레거시 data.json) caldav로 취급한다. */
+	provider: Provider;
+	/** 캘린더 색(#RRGGBB). 없으면 undefined. */
 	color?: string;
 	/** 이 컬렉션의 현재 sync-token(증분 pull용). 없으면 undefined. */
 	syncToken?: string;
@@ -51,9 +59,12 @@ export interface SyncRecord {
 	uid: string;
 	localId: string;
 	calendarId: string;
-	/** iCloud ETag(변경 감지). */
+	/** 원격 ETag(변경 감지·낙관적 동시성). CalDAV·Google 공통. */
 	etag: string;
-	/** CalDAV 리소스 경로(이벤트의 .ics href). 예: "/123/calendars/work/abc.ics" */
+	/**
+	 * 원격 리소스 식별자(opaque). CalDAV는 이벤트 .ics href(예: "/123/calendars/work/abc.ics"),
+	 * Google은 event id. 이 값으로 update/delete를 라우팅한다.
+	 */
 	href: string;
 	/** 이 일정이 기록된 데일리 노트 경로. */
 	notePath: string;

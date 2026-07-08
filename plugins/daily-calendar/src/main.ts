@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, requestUrl } from "obsidian";
+import { Notice, Platform, Plugin, TFile } from "obsidian";
 import { CalendarView, VIEW_TYPE_CALENDAR } from "./calendar-view";
 import {
 	CalendarSettingTab,
@@ -6,7 +6,15 @@ import {
 	MyPluginSettings,
 } from "./settings";
 import type { CalendarRef } from "./types";
-import { CalDavClient, type HttpResponse } from "./ical/caldav-client";
+import { CalDavClient } from "./ical/caldav-client";
+import { CalDavAdapter } from "./ical/caldav-adapter";
+import { GoogleCalendarClient } from "./google/google-calendar-client";
+import { GoogleCalendarAdapter } from "./google/google-calendar-adapter";
+import { GoogleTokenManager } from "./google/google-auth";
+import { BUILTIN_GOOGLE_CLIENT_ID, BUILTIN_GOOGLE_CLIENT_SECRET } from "./google/oauth-defaults";
+import type { RemoteClient } from "./sync/remote-client";
+import { mergeDiscoveredCalendars } from "./sync/calendar-registry";
+import { obsidianRequest } from "./http-deps";
 import { dailyNotePath, flatDailyNoteKey } from "./daily-note-path";
 import { ensureParentFolders } from "./vault-utils";
 import { EventStore } from "./sync/event-store";
@@ -16,6 +24,8 @@ export default class MyPlugin extends Plugin {
 	settings!: MyPluginSettings;
 	private store!: EventStore;
 	private syncTimer: number | null = null;
+	/** Google 토큰 매니저(access token 메모리 캐시 유지). 자격증명 변경 시 rebuild. */
+	private googleAuth: GoogleTokenManager | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -33,7 +43,7 @@ export default class MyPlugin extends Plugin {
 
 		this.addCommand({
 			id: "icloud-sync-now",
-			name: "iCloud 동기화 실행",
+			name: "캘린더 동기화 실행",
 			callback: () => this.runSync(),
 		});
 
@@ -100,21 +110,7 @@ export default class MyPlugin extends Plugin {
 
 	private caldavDeps() {
 		return {
-			requestUrl: async (opts: {
-				url: string;
-				method: string;
-				headers: Record<string, string>;
-				body?: string;
-			}): Promise<HttpResponse> => {
-				const res = await requestUrl({
-					url: opts.url,
-					method: opts.method,
-					headers: opts.headers,
-					body: opts.body,
-					throw: false,
-				});
-				return { status: res.status, headers: res.headers, text: res.text };
-			},
+			requestUrl: obsidianRequest,
 			parseXml: (xml: string) =>
 				new DOMParser().parseFromString(xml, "text/xml") as unknown as XMLDocument,
 		};
@@ -130,10 +126,45 @@ export default class MyPlugin extends Plugin {
 		);
 	}
 
+	/** 현재 설정 기준 GoogleTokenManager. 자격증명(client id/secret) 없으면 null. */
+	googleAuthManager(): GoogleTokenManager | null {
+		if (!this.googleAuth) this.googleAuth = this.buildGoogleAuth();
+		return this.googleAuth;
+	}
+
+	/** client id/secret 변경 시 토큰 매니저를 새로 만든다(설정 onChange에서 호출). */
+	rebuildGoogleAuth(): void {
+		this.googleAuth = this.buildGoogleAuth();
+	}
+
+	private buildGoogleAuth(): GoogleTokenManager | null {
+		// 자격증명은 빌드 시 주입된 내장값 하나뿐(env→esbuild define). 미주입이면 null.
+		if (!BUILTIN_GOOGLE_CLIENT_ID || !BUILTIN_GOOGLE_CLIENT_SECRET) return null;
+		return new GoogleTokenManager(
+			{ clientId: BUILTIN_GOOGLE_CLIENT_ID, clientSecret: BUILTIN_GOOGLE_CLIENT_SECRET },
+			obsidianRequest,
+			this.settings.googleRefreshToken,
+			async (token) => {
+				this.settings.googleRefreshToken = token;
+				await this.saveSettings();
+			},
+		);
+	}
+
+	/** 연결된 Google 클라이언트. 자격증명 없거나 미연결이면 null. */
+	private googleClient(): GoogleCalendarClient | null {
+		const auth = this.googleAuthManager();
+		if (!auth || !auth.isConnected()) return null;
+		return new GoogleCalendarClient(auth, obsidianRequest);
+	}
+
 	syncEngine(): SyncEngine {
+		const clients: RemoteClient[] = [new CalDavAdapter(this.client())];
+		const google = this.googleClient();
+		if (google) clients.push(new GoogleCalendarAdapter(google));
 		return new SyncEngine(
 			this.app.vault,
-			this.client(),
+			clients,
 			this.store,
 			{
 				folder: this.settings.calendarFolder,
@@ -147,19 +178,82 @@ export default class MyPlugin extends Plugin {
 
 	async discoverCalendars(): Promise<CalendarRef[]> {
 		const cals = await this.client().discoverCalendars();
-		// 기존 syncToken 보존 병합.
-		const prev = new Map(this.settings.calendars.map((c) => [c.id, c]));
-		this.settings.calendars = cals.map((c) => ({ ...c, syncToken: prev.get(c.id)?.syncToken }));
-		if (!this.settings.defaultCalendarId && cals[0]) {
-			this.settings.defaultCalendarId = cals[0].id;
-		}
+		this.settings.calendars = mergeDiscoveredCalendars(
+			this.settings.calendars,
+			cals,
+			"caldav",
+		);
+		this.ensureDefaultCalendar();
 		await this.saveSettings();
 		return this.settings.calendars;
 	}
 
+	async discoverGoogleCalendars(): Promise<CalendarRef[]> {
+		const google = this.googleClient();
+		if (!google) throw new Error("먼저 Google 계정을 연결하세요.");
+		const cals = await google.listCalendars();
+		this.settings.calendars = mergeDiscoveredCalendars(
+			this.settings.calendars,
+			cals,
+			"google",
+		);
+		this.ensureDefaultCalendar();
+		await this.saveSettings();
+		return this.settings.calendars;
+	}
+
+	private ensureDefaultCalendar(): void {
+		const exists = this.settings.calendars.some(
+			(c) => c.id === this.settings.defaultCalendarId,
+		);
+		if (!exists) this.settings.defaultCalendarId = this.settings.calendars[0]?.id ?? "";
+	}
+
+	/** 데스크톱 loopback 흐름으로 Google 계정을 연결한다. */
+	async connectGoogle(): Promise<void> {
+		if (!Platform.isDesktopApp) {
+			throw new Error("Google 연결은 데스크톱에서만 가능합니다.");
+		}
+		this.rebuildGoogleAuth();
+		const auth = this.googleAuthManager();
+		if (!auth) throw new Error("Google 자격증명이 빌드에 포함되지 않았습니다.");
+		// node:http 로컬 서버는 데스크톱 전용이므로 동적 import로 모바일 로드를 피한다.
+		const { runLoopbackAuth } = await import("./google/google-oauth-flow");
+		await runLoopbackAuth(auth, (url) => this.openExternal(url));
+	}
+
+	async disconnectGoogle(): Promise<void> {
+		const auth = this.googleAuthManager();
+		if (auth) await auth.disconnect();
+		// 연결 해제 시 Google 캘린더 목록도 정리.
+		this.settings.calendars = this.settings.calendars.filter(
+			(c) => c.provider !== "google",
+		);
+		this.ensureDefaultCalendar();
+		await this.saveSettings();
+	}
+
+	/** 외부 브라우저로 URL 열기(Electron shell 우선, 실패 시 window.open). */
+	private openExternal(url: string): void {
+		try {
+			const electron = (window as unknown as { require?: (m: string) => any }).require?.(
+				"electron",
+			);
+			if (electron?.shell?.openExternal) {
+				electron.shell.openExternal(url);
+				return;
+			}
+		} catch {
+			/* 무시하고 폴백 */
+		}
+		window.open(url, "_blank");
+	}
+
 	async runSync(): Promise<void> {
-		if (!this.settings.icloudUsername || !this.settings.icloudAppPassword) {
-			new Notice("먼저 설정에서 Apple ID와 앱 전용 비밀번호를 입력하세요.");
+		const hasICloud = !!(this.settings.icloudUsername && this.settings.icloudAppPassword);
+		const hasGoogle = !!this.googleClient();
+		if (!hasICloud && !hasGoogle) {
+			new Notice("먼저 설정에서 iCloud 또는 Google 동기화를 설정하세요.");
 			return;
 		}
 		if (!this.settings.calendars.length) {
@@ -195,6 +289,11 @@ export default class MyPlugin extends Plugin {
 
 	async loadSettings() {
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		// 레거시 data.json에는 provider 필드가 없다 → caldav로 정규화.
+		this.settings.calendars = this.settings.calendars.map((c) => ({
+			...c,
+			provider: c.provider ?? "caldav",
+		}));
 	}
 
 	async saveSettings() {

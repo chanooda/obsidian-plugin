@@ -27,6 +27,7 @@
 리스크가 가장 큰 인증/설치를 먼저 격리한다. 이 태스크는 **React 없이** 최소 플러그인만 만들어 `.npmrc` 인증과 모노레포 설치가 되는지 확인한다.
 
 **Files:**
+
 - Create: `/.npmrc`
 - Create: `plugins/mdx-preview/manifest.json`
 - Create: `plugins/mdx-preview/package.json`
@@ -37,6 +38,7 @@
 - Create: `plugins/mdx-preview/src/__mocks__/obsidian.ts`
 
 **Interfaces:**
+
 - Produces: 빌드 가능한 플러그인 `id: "mdx-preview"`, 진입점 `src/main.ts`(default export가 `Plugin` 서브클래스).
 
 - [x] **Step 1: 루트 `.npmrc`에 `@chanooda` 레지스트리 매핑 추가 (완료)**
@@ -46,6 +48,7 @@
 셸 프로필의 `GITHUB_AUTH_TOKEN`(read:packages 보유, `@chanooda/mdx` 접근 200 확인)이 담당.
 
 현재 `/.npmrc`:
+
 ```ini
 @smiledragon-corp:registry=https://npm.pkg.github.com
 @chanooda:registry=https://npm.pkg.github.com
@@ -55,17 +58,18 @@
 - [ ] **Step 2: `manifest.json` 작성**
 
 `plugins/mdx-preview/manifest.json`:
+
 ```json
 {
-	"id": "mdx-preview",
-	"name": "MDX Preview",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
-	"description": ".mdx 파일을 사이드 패널에서 MDX로 렌더해 미리봅니다.",
-	"author": "smiledragon-fe",
-	"authorUrl": "",
-	"fundingUrl": "",
-	"isDesktopOnly": true
+ "id": "mdx-preview",
+ "name": "MDX Preview",
+ "version": "1.0.0",
+ "minAppVersion": "1.5.0",
+ "description": ".mdx 파일을 사이드 패널에서 MDX로 렌더해 미리봅니다.",
+ "author": "chanooda",
+ "authorUrl": "",
+ "fundingUrl": "",
+ "isDesktopOnly": true
 }
 ```
 
@@ -74,35 +78,36 @@
 번들되는 런타임 라이브러리는 `dependencies`, 빌드/타입 도구는 `devDependencies`.
 
 `plugins/mdx-preview/package.json`:
+
 ```json
 {
-	"name": "mdx-preview",
-	"version": "1.0.0",
-	"private": true,
-	"description": "Preview .mdx files rendered with @chanooda/mdx.",
-	"author": "smiledragon-fe",
-	"license": "MIT",
-	"scripts": {
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"dev": "node esbuild.config.mjs",
-		"test": "vitest run",
-		"clean": "rm -rf dist"
-	},
-	"dependencies": {
-		"@chanooda/mdx": "^0.1.0",
-		"@mdx-js/mdx": "^3.0.0",
-		"react": "^18.3.0",
-		"react-dom": "^18.3.0"
-	},
-	"devDependencies": {
-		"@repo/config": "workspace:*",
-		"@types/react": "^18.3.0",
-		"@types/react-dom": "^18.3.0",
-		"obsidian": "latest",
-		"tslib": "^2.6.2",
-		"typescript": "^5.4.0",
-		"vitest": "^2.1.0"
-	}
+ "name": "mdx-preview",
+ "version": "1.0.0",
+ "private": true,
+ "description": "Preview .mdx files rendered with @chanooda/mdx.",
+ "author": "chanooda",
+ "license": "MIT",
+ "scripts": {
+  "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+  "dev": "node esbuild.config.mjs",
+  "test": "vitest run",
+  "clean": "rm -rf dist"
+ },
+ "dependencies": {
+  "@chanooda/mdx": "^0.1.0",
+  "@mdx-js/mdx": "^3.0.0",
+  "react": "^18.3.0",
+  "react-dom": "^18.3.0"
+ },
+ "devDependencies": {
+  "@repo/config": "workspace:*",
+  "@types/react": "^18.3.0",
+  "@types/react-dom": "^18.3.0",
+  "obsidian": "latest",
+  "tslib": "^2.6.2",
+  "typescript": "^5.4.0",
+  "vitest": "^2.1.0"
+ }
 }
 ```
 
@@ -111,19 +116,21 @@
 - [ ] **Step 4: `tsconfig.json` 작성 (JSX + tsx 포함)**
 
 `plugins/mdx-preview/tsconfig.json`:
+
 ```json
 {
-	"extends": "@repo/config/tsconfig.json",
-	"compilerOptions": {
-		"jsx": "react-jsx"
-	},
-	"include": ["src/**/*.ts", "src/**/*.tsx"]
+ "extends": "@repo/config/tsconfig.json",
+ "compilerOptions": {
+  "jsx": "react-jsx"
+ },
+ "include": ["src/**/*.ts", "src/**/*.tsx"]
 }
 ```
 
 - [ ] **Step 5: `esbuild.config.mjs` 작성 (기존 플러그인과 동일)**
 
 `plugins/mdx-preview/esbuild.config.mjs`:
+
 ```js
 import { fileURLToPath } from "url";
 import { dirname } from "path";
@@ -138,55 +145,58 @@ await createPluginBuild({ pluginDir, production });
 - [ ] **Step 6: `vitest.config.ts` 작성**
 
 `plugins/mdx-preview/vitest.config.ts`:
+
 ```ts
 import { defineConfig } from "vitest/config";
 import { resolve } from "path";
 
 export default defineConfig({
-	resolve: {
-		alias: {
-			obsidian: resolve(__dirname, "src/__mocks__/obsidian.ts"),
-		},
-	},
-	test: {
-		environment: "node",
-	},
+ resolve: {
+  alias: {
+   obsidian: resolve(__dirname, "src/__mocks__/obsidian.ts"),
+  },
+ },
+ test: {
+  environment: "node",
+ },
 });
 ```
 
 - [ ] **Step 7: obsidian mock 작성**
 
 `plugins/mdx-preview/src/__mocks__/obsidian.ts`:
+
 ```ts
 /** 단위 테스트용 obsidian 패키지 최소 스텁. */
 
 export class Notice {
-	constructor(public message: string) {}
+ constructor(public message: string) {}
 }
 
 export class TFile {
-	constructor(
-		public path: string,
-		public extension = "md",
-		public basename = "",
-	) {}
+ constructor(
+  public path: string,
+  public extension = "md",
+  public basename = "",
+ ) {}
 }
 ```
 
 - [ ] **Step 8: 최소 `main.ts` 작성 (React 없음)**
 
 `plugins/mdx-preview/src/main.ts`:
+
 ```ts
 import { Notice, Plugin } from "obsidian";
 
 export default class MdxPreviewPlugin extends Plugin {
-	async onload() {
-		this.addRibbonIcon("file-code", "MDX 미리보기", () => {
-			new Notice("MDX 미리보기 (준비 중)");
-		});
-	}
+ async onload() {
+  this.addRibbonIcon("file-code", "MDX 미리보기", () => {
+   new Notice("MDX 미리보기 (준비 중)");
+  });
+ }
 
-	onunload() {}
+ onunload() {}
 }
 ```
 
@@ -216,10 +226,12 @@ git commit -m "feat(mdx-preview): 플러그인 스캐폴드 + GitHub Packages �
 `@chanooda/mdx/styles.css`를 번들에 포함하고 Obsidian이 자동 로드하도록 `dist/styles.css`로 낸다.
 
 **Files:**
+
 - Modify: `packages/config/esbuild.base.mjs`
 - Modify: `plugins/mdx-preview/src/main.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1의 `createPluginBuild`, 설치된 `@chanooda/mdx`.
 - Produces: CSS를 import하는 플러그인은 빌드 시 `dist/styles.css`가 생성됨.
 
@@ -231,22 +243,23 @@ git commit -m "feat(mdx-preview): 플러그인 스캐폴드 + GitHub Packages �
 // esbuild가 JS 엔트리에서 import한 CSS를 <name>.css로 내보낸다(main.js → main.css).
 // Obsidian은 styles.css만 자동 로드하므로 빌드 후 이름을 맞춰 복사한다.
 function copyBundledCss(outDir) {
-	const bundled = join(outDir, "main.css");
-	if (existsSync(bundled)) copyFileSync(bundled, join(outDir, "styles.css"));
+ const bundled = join(outDir, "main.css");
+ if (existsSync(bundled)) copyFileSync(bundled, join(outDir, "styles.css"));
 }
 ```
 
 `copyAssetsPlugin`의 `onEnd`를 두 복사를 모두 호출하도록 수정:
+
 ```js
-	const copyAssetsPlugin = {
-		name: "copy-obsidian-assets",
-		setup(build) {
-			build.onEnd(() => {
-				copyAssets(pluginDir, outDir);
-				copyBundledCss(outDir);
-			});
-		},
-	};
+ const copyAssetsPlugin = {
+  name: "copy-obsidian-assets",
+  setup(build) {
+   build.onEnd(() => {
+    copyAssets(pluginDir, outDir);
+    copyBundledCss(outDir);
+   });
+  },
+ };
 ```
 
 > CSS import이 없는 기존 플러그인은 `main.css`가 없으므로 no-op. 정적 `styles.css`(pluginDir에 직접 둔 파일)를 쓰는 플러그인이 생기면 충돌하므로, 이 저장소는 "패키지 CSS 번들" 방식만 쓴다(주석으로 남길 것).
@@ -254,6 +267,7 @@ function copyBundledCss(outDir) {
 - [ ] **Step 2: `main.ts`에 패키지 스타일 import 추가**
 
 `plugins/mdx-preview/src/main.ts` 최상단:
+
 ```ts
 import "@chanooda/mdx/styles.css";
 import { Notice, Plugin } from "obsidian";
@@ -278,10 +292,12 @@ git commit -m "feat(config): 번들 CSS를 styles.css로 출력 (mdx-preview 스
 미리보기가 vault의 라이트/다크 테마를 따라가게 한다. 순수 매핑 함수를 단위 테스트한다.
 
 **Files:**
+
 - Create: `plugins/mdx-preview/src/theme.ts`
 - Create: `plugins/mdx-preview/src/theme.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `mdxThemeVars(read: (cssVar: string) => string): Record<string, string>` — Obsidian CSS 변수 리더를 받아 `--mdx-*` 변수 맵을 반환.
   - `applyThemeVars(el: HTMLElement, vars: Record<string, string>): void` — 요소에 인라인 스타일로 변수 세팅(I/O 얇은 래퍼).
@@ -289,32 +305,33 @@ git commit -m "feat(config): 번들 CSS를 styles.css로 출력 (mdx-preview 스
 - [ ] **Step 1: 실패하는 테스트 작성**
 
 `plugins/mdx-preview/src/theme.test.ts`:
+
 ```ts
 import { describe, expect, it } from "vitest";
 import { mdxThemeVars } from "./theme";
 
 describe("mdxThemeVars", () => {
-	it("Obsidian 변수를 --mdx-* 변수로 매핑한다", () => {
-		const fake: Record<string, string> = {
-			"--background-primary": "#1e1e1e",
-			"--text-normal": "#dcddde",
-			"--interactive-accent": "#7f6df2",
-			"--background-modifier-border": "#333",
-			"--radius-m": "8px",
-		};
-		const vars = mdxThemeVars((name) => fake[name] ?? "");
+ it("Obsidian 변수를 --mdx-* 변수로 매핑한다", () => {
+  const fake: Record<string, string> = {
+   "--background-primary": "#1e1e1e",
+   "--text-normal": "#dcddde",
+   "--interactive-accent": "#7f6df2",
+   "--background-modifier-border": "#333",
+   "--radius-m": "8px",
+  };
+  const vars = mdxThemeVars((name) => fake[name] ?? "");
 
-		expect(vars["--mdx-background"]).toBe("#1e1e1e");
-		expect(vars["--mdx-text-primary"]).toBe("#dcddde");
-		expect(vars["--mdx-accent"]).toBe("#7f6df2");
-		expect(vars["--mdx-border"]).toBe("#333");
-		expect(vars["--mdx-radius"]).toBe("8px");
-	});
+  expect(vars["--mdx-background"]).toBe("#1e1e1e");
+  expect(vars["--mdx-text-primary"]).toBe("#dcddde");
+  expect(vars["--mdx-accent"]).toBe("#7f6df2");
+  expect(vars["--mdx-border"]).toBe("#333");
+  expect(vars["--mdx-radius"]).toBe("8px");
+ });
 
-	it("빈 값은 결과에서 생략한다", () => {
-		const vars = mdxThemeVars(() => "");
-		expect(Object.keys(vars)).toHaveLength(0);
-	});
+ it("빈 값은 결과에서 생략한다", () => {
+  const vars = mdxThemeVars(() => "");
+  expect(Object.keys(vars)).toHaveLength(0);
+ });
 });
 ```
 
@@ -326,35 +343,36 @@ Expected: FAIL — `mdxThemeVars`가 정의되지 않음.
 - [ ] **Step 3: `theme.ts` 구현**
 
 `plugins/mdx-preview/src/theme.ts`:
+
 ```ts
 // Obsidian 테마 변수 → @chanooda/mdx의 --mdx-* 변수. 미리보기가 vault 테마(라이트/다크)를
 // 따라가게 한다. 값이 비면(테마에 없으면) 패키지 기본값이 남도록 생략한다.
 const MAP: Record<string, string> = {
-	"--mdx-background": "--background-primary",
-	"--mdx-text-primary": "--text-normal",
-	"--mdx-accent": "--interactive-accent",
-	"--mdx-border": "--background-modifier-border",
-	"--mdx-radius": "--radius-m",
+ "--mdx-background": "--background-primary",
+ "--mdx-text-primary": "--text-normal",
+ "--mdx-accent": "--interactive-accent",
+ "--mdx-border": "--background-modifier-border",
+ "--mdx-radius": "--radius-m",
 };
 
 export function mdxThemeVars(
-	read: (cssVar: string) => string,
+ read: (cssVar: string) => string,
 ): Record<string, string> {
-	const vars: Record<string, string> = {};
-	for (const [mdxVar, obsidianVar] of Object.entries(MAP)) {
-		const value = read(obsidianVar).trim();
-		if (value) vars[mdxVar] = value;
-	}
-	return vars;
+ const vars: Record<string, string> = {};
+ for (const [mdxVar, obsidianVar] of Object.entries(MAP)) {
+  const value = read(obsidianVar).trim();
+  if (value) vars[mdxVar] = value;
+ }
+ return vars;
 }
 
 export function applyThemeVars(
-	el: HTMLElement,
-	vars: Record<string, string>,
+ el: HTMLElement,
+ vars: Record<string, string>,
 ): void {
-	for (const [name, value] of Object.entries(vars)) {
-		el.style.setProperty(name, value);
-	}
+ for (const [name, value] of Object.entries(vars)) {
+  el.style.setProperty(name, value);
+ }
 }
 ```
 
@@ -377,6 +395,7 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
 `@mdx-js/mdx` `evaluate`로 소스를 컴파일하고 패키지 컴포넌트로 렌더한다. 컴파일 실패 시 에러 배너를 띄우되 마지막 정상 렌더는 유지한다. 컴파일 에러 문구 포맷만 순수 함수로 분리해 단위 테스트하고, 렌더 자체는 Obsidian에서 수동 검증(스펙: React 렌더는 I/O 경계).
 
 **Files:**
+
 - Create: `plugins/mdx-preview/src/MdxApp.tsx`
 - Create: `plugins/mdx-preview/src/format-error.ts`
 - Create: `plugins/mdx-preview/src/format-error.test.ts`
@@ -385,6 +404,7 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
 - Create: `plugins/mdx-preview/src/chanooda-mdx-react.d.ts` — `/react` 타입 shim (업스트림 dts 누락 보완)
 
 **설치/설정 보강 (구현 중 발견):**
+
 - 자체 컴파일 파이프라인이 `rehype-pretty-code`를 직접 import하므로 `dependencies`에 추가해야
   한다(pnpm strict 레이아웃에선 `@chanooda/mdx`의 전이 의존을 못 씀). `@chanooda/mdx`가 쓰는
   `^0.14.3`에 맞춘다. 추가 후 `pnpm install`.
@@ -400,6 +420,7 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
   버전은 `^0.1.1`.
 
 **Interfaces:**
+
 - Consumes: `@mdx-js/mdx`(`evaluate`), `react/jsx-runtime`, `@chanooda/mdx/config`(`remarkPlugins`, `rehypePrettyCodeOptions`), `@chanooda/mdx/components`(`presentationalComponents`), `@chanooda/mdx/react`(`GitHubRepo`, `XPost`), `rehype-pretty-code`.
 - Produces:
   - `formatCompileError(err: unknown): string` — 에러를 한국어 배너 문구로 변환.
@@ -408,21 +429,22 @@ git commit -m "feat(mdx-preview): Obsidian 테마 → --mdx-* 변수 매핑"
 - [ ] **Step 1: 에러 포맷 실패 테스트 작성**
 
 `plugins/mdx-preview/src/format-error.test.ts`:
+
 ```ts
 import { describe, expect, it } from "vitest";
 import { formatCompileError } from "./format-error";
 
 describe("formatCompileError", () => {
-	it("Error 메시지를 한국어 안내와 함께 반환한다", () => {
-		const msg = formatCompileError(new Error("Unexpected end of file"));
-		expect(msg).toContain("MDX 컴파일 오류");
-		expect(msg).toContain("Unexpected end of file");
-	});
+ it("Error 메시지를 한국어 안내와 함께 반환한다", () => {
+  const msg = formatCompileError(new Error("Unexpected end of file"));
+  expect(msg).toContain("MDX 컴파일 오류");
+  expect(msg).toContain("Unexpected end of file");
+ });
 
-	it("문자열/미상 에러도 안전하게 문자열화한다", () => {
-		expect(formatCompileError("boom")).toContain("boom");
-		expect(formatCompileError(undefined)).toContain("MDX 컴파일 오류");
-	});
+ it("문자열/미상 에러도 안전하게 문자열화한다", () => {
+  expect(formatCompileError("boom")).toContain("boom");
+  expect(formatCompileError(undefined)).toContain("MDX 컴파일 오류");
+ });
 });
 ```
 
@@ -434,13 +456,14 @@ Expected: FAIL — `formatCompileError` 미정의.
 - [ ] **Step 3: `format-error.ts` 구현**
 
 `plugins/mdx-preview/src/format-error.ts`:
+
 ```ts
 // 컴파일 에러를 사용자에게 보일 한국어 배너 문구로 변환. 원본 메시지를 함께 노출해
 // 어느 줄이 문제인지 알 수 있게 한다.
 export function formatCompileError(err: unknown): string {
-	const detail =
-		err instanceof Error ? err.message : typeof err === "string" ? err : "";
-	return detail ? `MDX 컴파일 오류: ${detail}` : "MDX 컴파일 오류";
+ const detail =
+  err instanceof Error ? err.message : typeof err === "string" ? err : "";
+ return detail ? `MDX 컴파일 오류: ${detail}` : "MDX 컴파일 오류";
 }
 ```
 
@@ -452,6 +475,7 @@ Expected: PASS.
 - [ ] **Step 5: `MdxApp.tsx` 구현**
 
 `plugins/mdx-preview/src/MdxApp.tsx`:
+
 ```tsx
 import { type ComponentType, useEffect, useState } from "react";
 import * as runtime from "react/jsx-runtime";
@@ -468,45 +492,45 @@ const components = { ...presentationalComponents, GitHubRepo, XPost };
 type MdxComponent = ComponentType<{ components: typeof components }>;
 
 export default function MdxApp({ source }: { source: string }) {
-	// 마지막 정상 렌더를 유지하기 위해 Content와 error를 분리해 둔다.
-	const [Content, setContent] = useState<MdxComponent | null>(null);
-	const [error, setError] = useState<string | null>(null);
+ // 마지막 정상 렌더를 유지하기 위해 Content와 error를 분리해 둔다.
+ const [Content, setContent] = useState<MdxComponent | null>(null);
+ const [error, setError] = useState<string | null>(null);
 
-	useEffect(() => {
-		let active = true;
-		(async () => {
-			try {
-				const { default: Compiled } = await evaluate(source, {
-					...runtime,
-					remarkPlugins,
-					rehypePlugins: [
-						[rehypePrettyCode as never, rehypePrettyCodeOptions()],
-					],
-				});
-				if (!active) return;
-				setContent(() => Compiled as MdxComponent);
-				setError(null);
-			} catch (err) {
-				if (!active) return;
-				// 에러 시 Content는 그대로 두어 마지막 정상 렌더를 유지한다.
-				setError(formatCompileError(err));
-			}
-		})();
-		return () => {
-			active = false;
-		};
-	}, [source]);
+ useEffect(() => {
+  let active = true;
+  (async () => {
+   try {
+    const { default: Compiled } = await evaluate(source, {
+     ...runtime,
+     remarkPlugins,
+     rehypePlugins: [
+      [rehypePrettyCode as never, rehypePrettyCodeOptions()],
+     ],
+    });
+    if (!active) return;
+    setContent(() => Compiled as MdxComponent);
+    setError(null);
+   } catch (err) {
+    if (!active) return;
+    // 에러 시 Content는 그대로 두어 마지막 정상 렌더를 유지한다.
+    setError(formatCompileError(err));
+   }
+  })();
+  return () => {
+   active = false;
+  };
+ }, [source]);
 
-	return (
-		<div className="mdx-preview-root">
-			{error && <div className="mdx-preview-error">{error}</div>}
-			{Content ? (
-				<Content components={components} />
-			) : (
-				!error && <div className="mdx-preview-empty">렌더 중…</div>
-			)}
-		</div>
-	);
+ return (
+  <div className="mdx-preview-root">
+   {error && <div className="mdx-preview-error">{error}</div>}
+   {Content ? (
+    <Content components={components} />
+   ) : (
+    !error && <div className="mdx-preview-empty">렌더 중…</div>
+   )}
+  </div>
+ );
 }
 ```
 
@@ -531,10 +555,12 @@ git commit -m "feat(mdx-preview): MDX 런타임 컴파일 렌더 + 컴파일 에
 Obsidian ↔ React 경계. 뷰가 열리면 root를 만들고, `setSource`로 재렌더, 테마 변수 적용, 닫히면 unmount.
 
 **Files:**
+
 - Create: `plugins/mdx-preview/src/MdxPreviewView.tsx`
 - Create: `plugins/mdx-preview/src/ErrorBoundary.tsx`
 
 **Interfaces:**
+
 - Consumes: `MdxApp`(default), `mdxThemeVars`/`applyThemeVars`(Task 3), React `createRoot`.
 - Produces:
   - `export const VIEW_TYPE_MDX_PREVIEW = "mdx-preview-view";`
@@ -546,36 +572,38 @@ Obsidian ↔ React 경계. 뷰가 열리면 root를 만들고, `setSource`로 �
 - [ ] **Step 1: `ErrorBoundary.tsx` 작성**
 
 `plugins/mdx-preview/src/ErrorBoundary.tsx`:
+
 ```tsx
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 // 임베드/컴포넌트의 렌더 단계 에러가 패널 전체를 깨뜨리지 않도록 격리한다.
 export class ErrorBoundary extends Component<
-	{ children: ReactNode },
-	{ message: string | null }
+ { children: ReactNode },
+ { message: string | null }
 > {
-	state = { message: null as string | null };
+ state = { message: null as string | null };
 
-	static getDerivedStateFromError(err: unknown) {
-		return { message: err instanceof Error ? err.message : String(err) };
-	}
+ static getDerivedStateFromError(err: unknown) {
+  return { message: err instanceof Error ? err.message : String(err) };
+ }
 
-	componentDidCatch(err: Error, info: ErrorInfo) {
-		console.error("[mdx-preview] 렌더 에러", err, info);
-	}
+ componentDidCatch(err: Error, info: ErrorInfo) {
+  console.error("[mdx-preview] 렌더 에러", err, info);
+ }
 
-	render() {
-		if (this.state.message) {
-			return <div className="mdx-preview-error">렌더 오류: {this.state.message}</div>;
-		}
-		return this.props.children;
-	}
+ render() {
+  if (this.state.message) {
+   return <div className="mdx-preview-error">렌더 오류: {this.state.message}</div>;
+  }
+  return this.props.children;
+ }
 }
 ```
 
 - [ ] **Step 2: `MdxPreviewView.tsx` 작성**
 
 `plugins/mdx-preview/src/MdxPreviewView.tsx`:
+
 ```tsx
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { StrictMode } from "react";
@@ -587,59 +615,59 @@ import { applyThemeVars, mdxThemeVars } from "./theme";
 export const VIEW_TYPE_MDX_PREVIEW = "mdx-preview-view";
 
 export class MdxPreviewView extends ItemView {
-	private root: Root | null = null;
-	private host!: HTMLElement;
+ private root: Root | null = null;
+ private host!: HTMLElement;
 
-	constructor(leaf: WorkspaceLeaf) {
-		super(leaf);
-	}
+ constructor(leaf: WorkspaceLeaf) {
+  super(leaf);
+ }
 
-	getViewType() {
-		return VIEW_TYPE_MDX_PREVIEW;
-	}
+ getViewType() {
+  return VIEW_TYPE_MDX_PREVIEW;
+ }
 
-	getDisplayText() {
-		return "MDX 미리보기";
-	}
+ getDisplayText() {
+  return "MDX 미리보기";
+ }
 
-	getIcon() {
-		return "file-code";
-	}
+ getIcon() {
+  return "file-code";
+ }
 
-	async onOpen() {
-		this.host = this.contentEl.createDiv({ cls: "mdx-preview-host" });
-		this.refreshTheme();
-		this.root = createRoot(this.host);
-		this.showPlaceholder("미리보기할 .mdx 파일을 여세요.");
-	}
+ async onOpen() {
+  this.host = this.contentEl.createDiv({ cls: "mdx-preview-host" });
+  this.refreshTheme();
+  this.root = createRoot(this.host);
+  this.showPlaceholder("미리보기할 .mdx 파일을 여세요.");
+ }
 
-	async onClose() {
-		this.root?.unmount();
-		this.root = null;
-	}
+ async onClose() {
+  this.root?.unmount();
+  this.root = null;
+ }
 
-	// vault 테마 변수를 --mdx-*로 미러링. css-change 시 다시 호출된다.
-	refreshTheme() {
-		const read = (name: string) =>
-			getComputedStyle(document.body).getPropertyValue(name);
-		applyThemeVars(this.host, mdxThemeVars(read));
-	}
+ // vault 테마 변수를 --mdx-*로 미러링. css-change 시 다시 호출된다.
+ refreshTheme() {
+  const read = (name: string) =>
+   getComputedStyle(document.body).getPropertyValue(name);
+  applyThemeVars(this.host, mdxThemeVars(read));
+ }
 
-	setSource(source: string) {
-		this.root?.render(
-			<StrictMode>
-				<ErrorBoundary>
-					<MdxApp source={source} />
-				</ErrorBoundary>
-			</StrictMode>,
-		);
-	}
+ setSource(source: string) {
+  this.root?.render(
+   <StrictMode>
+    <ErrorBoundary>
+     <MdxApp source={source} />
+    </ErrorBoundary>
+   </StrictMode>,
+  );
+ }
 
-	showPlaceholder(message: string) {
-		this.root?.render(
-			<div className="mdx-preview-placeholder">{message}</div>,
-		);
-	}
+ showPlaceholder(message: string) {
+  this.root?.render(
+   <div className="mdx-preview-placeholder">{message}</div>,
+  );
+ }
 }
 ```
 
@@ -662,17 +690,20 @@ git commit -m "feat(mdx-preview): 사이드 패널 뷰 + React root 마운트"
 플러그인 수명주기와 이벤트를 연결한다. `.mdx` 판별은 순수 함수로 분리해 테스트한다.
 
 **Files:**
+
 - Modify: `plugins/mdx-preview/src/main.ts`
 - Create: `plugins/mdx-preview/src/is-mdx-file.ts`
 - Create: `plugins/mdx-preview/src/is-mdx-file.test.ts`
 
 **Interfaces:**
+
 - Consumes: `VIEW_TYPE_MDX_PREVIEW`, `MdxPreviewView`(Task 5).
 - Produces: `isMdxFile(file: { extension: string } | null): boolean`.
 
 - [ ] **Step 1: `.mdx` 판별 실패 테스트 작성**
 
 `plugins/mdx-preview/src/is-mdx-file.test.ts`:
+
 ```ts
 import { describe, expect, it } from "vitest";
 import { isMdxFile } from "./is-mdx-file";
@@ -681,14 +712,14 @@ import { isMdxFile } from "./is-mdx-file";
 // 검사하는 TFile을 생성하지 않고 구조적 객체로 테스트한다(daily-calendar 선례).
 // (obsidian TFile 생성자는 실제 타입상 0-arg라 vitest mock과 달라 빌드 tsc에서 TS2554)
 describe("isMdxFile", () => {
-	it("확장자가 mdx면 true", () => {
-		expect(isMdxFile({ extension: "mdx" })).toBe(true);
-	});
-	it("md/기타/널은 false", () => {
-		expect(isMdxFile({ extension: "md" })).toBe(false);
-		expect(isMdxFile({ extension: "txt" })).toBe(false);
-		expect(isMdxFile(null)).toBe(false);
-	});
+ it("확장자가 mdx면 true", () => {
+  expect(isMdxFile({ extension: "mdx" })).toBe(true);
+ });
+ it("md/기타/널은 false", () => {
+  expect(isMdxFile({ extension: "md" })).toBe(false);
+  expect(isMdxFile({ extension: "txt" })).toBe(false);
+  expect(isMdxFile(null)).toBe(false);
+ });
 });
 ```
 
@@ -700,10 +731,11 @@ Expected: FAIL — `isMdxFile` 미정의.
 - [ ] **Step 3: `is-mdx-file.ts` 구현**
 
 `plugins/mdx-preview/src/is-mdx-file.ts`:
+
 ```ts
 // 미리보기 대상은 .mdx 확장자 파일 전용.
 export function isMdxFile(file: { extension: string } | null): boolean {
-	return file?.extension === "mdx";
+ return file?.extension === "mdx";
 }
 ```
 
@@ -715,118 +747,119 @@ Expected: PASS.
 - [ ] **Step 5: `main.ts` 전체 배선 작성**
 
 `plugins/mdx-preview/src/main.ts`:
+
 ```ts
 import "@chanooda/mdx/styles.css";
 import { Notice, Plugin, TFile, type WorkspaceLeaf } from "obsidian";
 import {
-	MdxPreviewView,
-	VIEW_TYPE_MDX_PREVIEW,
+ MdxPreviewView,
+ VIEW_TYPE_MDX_PREVIEW,
 } from "./MdxPreviewView";
 import { isMdxFile } from "./is-mdx-file";
 
 const REFRESH_DEBOUNCE_MS = 300;
 
 export default class MdxPreviewPlugin extends Plugin {
-	private refreshTimer: number | null = null;
+ private refreshTimer: number | null = null;
 
-	async onload() {
-		// .mdx를 마크다운 에디터로 열 수 있게 등록(이미 등록돼 있으면 무시).
-		try {
-			this.registerExtensions(["mdx"], "markdown");
-		} catch (err) {
-			console.warn("[mdx-preview] .mdx 확장자 등록 실패", err);
-		}
+ async onload() {
+  // .mdx를 마크다운 에디터로 열 수 있게 등록(이미 등록돼 있으면 무시).
+  try {
+   this.registerExtensions(["mdx"], "markdown");
+  } catch (err) {
+   console.warn("[mdx-preview] .mdx 확장자 등록 실패", err);
+  }
 
-		this.registerView(
-			VIEW_TYPE_MDX_PREVIEW,
-			(leaf) => new MdxPreviewView(leaf),
-		);
+  this.registerView(
+   VIEW_TYPE_MDX_PREVIEW,
+   (leaf) => new MdxPreviewView(leaf),
+  );
 
-		this.addRibbonIcon("file-code", "MDX 미리보기 열기", () => {
-			void this.activateView();
-		});
-		this.addCommand({
-			id: "open-mdx-preview",
-			name: "MDX 미리보기 열기",
-			callback: () => void this.activateView(),
-		});
+  this.addRibbonIcon("file-code", "MDX 미리보기 열기", () => {
+   void this.activateView();
+  });
+  this.addCommand({
+   id: "open-mdx-preview",
+   name: "MDX 미리보기 열기",
+   callback: () => void this.activateView(),
+  });
 
-		// 활성 파일 전환 시 즉시 반영.
-		this.registerEvent(
-			this.app.workspace.on("active-leaf-change", () =>
-				this.syncActiveFile(),
-			),
-		);
-		// 자동 저장(디스크 기록) 시 갱신 — 300ms 디바운스.
-		this.registerEvent(
-			this.app.vault.on("modify", (file) => {
-				const active = this.app.workspace.getActiveFile();
-				if (file instanceof TFile && active?.path === file.path) {
-					this.scheduleRefresh();
-				}
-			}),
-		);
-		// 테마 변경 시 --mdx-* 재적용.
-		this.registerEvent(
-			this.app.workspace.on("css-change", () => {
-				for (const leaf of this.app.workspace.getLeavesOfType(
-					VIEW_TYPE_MDX_PREVIEW,
-				)) {
-					const view = leaf.view;
-					if (view instanceof MdxPreviewView) view.refreshTheme();
-				}
-			}),
-		);
-	}
+  // 활성 파일 전환 시 즉시 반영.
+  this.registerEvent(
+   this.app.workspace.on("active-leaf-change", () =>
+    this.syncActiveFile(),
+   ),
+  );
+  // 자동 저장(디스크 기록) 시 갱신 — 300ms 디바운스.
+  this.registerEvent(
+   this.app.vault.on("modify", (file) => {
+    const active = this.app.workspace.getActiveFile();
+    if (file instanceof TFile && active?.path === file.path) {
+     this.scheduleRefresh();
+    }
+   }),
+  );
+  // 테마 변경 시 --mdx-* 재적용.
+  this.registerEvent(
+   this.app.workspace.on("css-change", () => {
+    for (const leaf of this.app.workspace.getLeavesOfType(
+     VIEW_TYPE_MDX_PREVIEW,
+    )) {
+     const view = leaf.view;
+     if (view instanceof MdxPreviewView) view.refreshTheme();
+    }
+   }),
+  );
+ }
 
-	onunload() {
-		if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
-	}
+ onunload() {
+  if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
+ }
 
-	private async activateView() {
-		const { workspace } = this.app;
-		let leaf = workspace.getLeavesOfType(VIEW_TYPE_MDX_PREVIEW)[0];
-		if (!leaf) {
-			const right = workspace.getRightLeaf(false);
-			if (!right) {
-				new Notice("사이드 패널을 열 수 없습니다.");
-				return;
-			}
-			leaf = right;
-			await leaf.setViewState({
-				type: VIEW_TYPE_MDX_PREVIEW,
-				active: true,
-			});
-		}
-		workspace.revealLeaf(leaf);
-		this.syncActiveFile();
-	}
+ private async activateView() {
+  const { workspace } = this.app;
+  let leaf = workspace.getLeavesOfType(VIEW_TYPE_MDX_PREVIEW)[0];
+  if (!leaf) {
+   const right = workspace.getRightLeaf(false);
+   if (!right) {
+    new Notice("사이드 패널을 열 수 없습니다.");
+    return;
+   }
+   leaf = right;
+   await leaf.setViewState({
+    type: VIEW_TYPE_MDX_PREVIEW,
+    active: true,
+   });
+  }
+  workspace.revealLeaf(leaf);
+  this.syncActiveFile();
+ }
 
-	private scheduleRefresh() {
-		if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
-		this.refreshTimer = window.setTimeout(() => {
-			this.refreshTimer = null;
-			this.syncActiveFile();
-		}, REFRESH_DEBOUNCE_MS);
-	}
+ private scheduleRefresh() {
+  if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
+  this.refreshTimer = window.setTimeout(() => {
+   this.refreshTimer = null;
+   this.syncActiveFile();
+  }, REFRESH_DEBOUNCE_MS);
+ }
 
-	// 현재 활성 파일을 열려 있는 모든 미리보기 뷰에 반영.
-	private async syncActiveFile() {
-		const views = this.app.workspace
-			.getLeavesOfType(VIEW_TYPE_MDX_PREVIEW)
-			.map((leaf: WorkspaceLeaf) => leaf.view)
-			.filter((v): v is MdxPreviewView => v instanceof MdxPreviewView);
-		if (views.length === 0) return;
+ // 현재 활성 파일을 열려 있는 모든 미리보기 뷰에 반영.
+ private async syncActiveFile() {
+  const views = this.app.workspace
+   .getLeavesOfType(VIEW_TYPE_MDX_PREVIEW)
+   .map((leaf: WorkspaceLeaf) => leaf.view)
+   .filter((v): v is MdxPreviewView => v instanceof MdxPreviewView);
+  if (views.length === 0) return;
 
-		const file = this.app.workspace.getActiveFile();
-		if (!isMdxFile(file)) {
-			for (const view of views)
-				view.showPlaceholder("미리보기할 .mdx 파일을 여세요.");
-			return;
-		}
-		const source = await this.app.vault.cachedRead(file as TFile);
-		for (const view of views) view.setSource(source);
-	}
+  const file = this.app.workspace.getActiveFile();
+  if (!isMdxFile(file)) {
+   for (const view of views)
+    view.showPlaceholder("미리보기할 .mdx 파일을 여세요.");
+   return;
+  }
+  const source = await this.app.vault.cachedRead(file as TFile);
+  for (const view of views) view.setSource(source);
+ }
 }
 ```
 
@@ -860,6 +893,7 @@ pnpm --filter mdx-preview dev
 - [ ] **Step 2: 샘플 `.mdx` 작성 후 검증**
 
 테스트 vault에 `sample.mdx` 생성:
+
 ```mdx
 # 제목
 
@@ -868,6 +902,7 @@ pnpm --filter mdx-preview dev
 ```ts
 const x = 1;
 ```
+
 ```
 Obsidian에서 플러그인 활성화 → `sample.mdx` 열기 → 리본/커맨드로 미리보기 열기.
 - [ ] Callout·헤딩·코드 하이라이팅이 렌더된다(리스크 1·2 통과).
@@ -906,13 +941,16 @@ permissions:
   contents: read
   packages: read
 ```
+
 `pnpm install` 스텝에 env 추가:
+
 ```yaml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         env:
           GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
+
 > 동일 소유자(`chanooda`) 패키지이므로 Actions 기본 `GITHUB_TOKEN`의 `packages: read`로 읽혀야 한다. 안 되면 `read:packages` PAT를 별도 secret으로 추가하고 `GITHUB_AUTH_TOKEN`에 매핑한다.
 
 - [ ] **Step 3: 커밋**
@@ -927,6 +965,7 @@ git commit -m "ci: deploy-vault에 GitHub Packages 읽기 권한 추가"
 ### Task 9: 문서 — 플러그인 CLAUDE.md + 루트 문서 갱신
 
 **Files:**
+
 - Create: `plugins/mdx-preview/CLAUDE.md`
 - Modify: `README.md`(루트)
 - Modify: `CLAUDE.md`(루트, 저장소 구조 + `.npmrc` 안내)
@@ -952,6 +991,7 @@ git commit -m "docs(mdx-preview): 플러그인 가이드 + GitHub Packages 설�
 ## Self-Review
 
 **Spec coverage:**
+
 - 사이드 패널 뷰 → Task 5. modify 디바운스 → Task 6. `.mdx` 전용/확장자 등록 → Task 6. 데스크톱 전용 → Task 1(manifest). 자체 컴파일+에러 배너 → Task 4. 테마 매핑 → Task 3. CSS→styles.css 빌드 → Task 2. `.npmrc` 인증 → Task 1. CI 권한 → Task 8. 런타임 eval 스파이크 → Task 7. 테스트(순수 로직) → Task 3/4/6. 문서 → Task 9. 범위 밖 항목은 태스크 없음(의도적). 모든 스펙 항목이 태스크에 매핑됨.
 
 **Placeholder scan:** 코드 스텝은 실제 코드 포함. Task 8·9는 기존 파일 구조/문구에 맞춰야 해 완전한 최종본 대신 반영할 내용을 구체 지시로 기술(파일 구조 의존이라 의도적). 그 외 "TBD/적절히 처리" 없음.
