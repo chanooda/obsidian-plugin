@@ -20,7 +20,7 @@ export interface MyPluginSettings {
 }
 
 export const DEFAULT_SETTINGS: MyPluginSettings = {
-	calendarFolder: "",
+	calendarFolder: "Calendar",
 	icloudUsername: "",
 	icloudAppPassword: "",
 	googleRefreshToken: null,
@@ -47,7 +47,7 @@ export class CalendarSettingTab extends PluginSettingTab {
 		// 공통 설정(제공자 무관).
 		new Setting(containerEl)
 			.setName("Calendar folder")
-			.setDesc("데일리 노트가 저장되는 폴더. 비우면 vault 루트.")
+			.setDesc("데일리 노트가 저장되는 폴더. 비우면 /Calendar")
 			.addText((text) =>
 				text
 					.setPlaceholder("e.g. Daily Notes")
