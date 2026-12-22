@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 모노레포 `main`이 갱신되면 빌드 산출물을 `chanooda/obsidian` vault의 `.obsidian/plugins/<id>/`로 push하는 GitHub Actions CI를 추가한다.
+**Goal:** 모노레포 `main`이 갱신되면 빌드 산출물을 `chanooda/ontology` vault의 `.obsidian/plugins/<id>/`로 push하는 GitHub Actions CI를 추가한다.
 
 **Architecture:** 빌드 산출물을 화이트리스트로 골라 복사하는 순수-함수 기반 Node 스크립트(`scripts/publish-to-vault.mjs`)와, main push 시 빌드→vault 체크아웃→복사→커밋/push 하는 워크플로우(`.github/workflows/deploy-vault.yml`) 두 가지로 구성한다.
 
@@ -13,7 +13,7 @@
 - 언어: TypeScript/JS, 들여쓰기는 **탭**, 세미콜론, 큰따옴표.
 - 주석/사용자 문구는 한국어.
 - **배포 화이트리스트(절대값)**: `main.js`, `manifest.json`, `styles.css`, `versions.json`. 그 외(특히 `data.json`)는 절대 배포 금지.
-- 인증 secret 이름: `VAULT_REPO_TOKEN`. 대상 repo: `chanooda/obsidian`. 대상 경로: `.obsidian/plugins/<manifest.id>/`.
+- 인증 secret 이름: `VAULT_REPO_TOKEN`. 대상 repo: `chanooda/ontology`. 대상 경로: `.obsidian/plugins/<manifest.id>/`.
 - vitest 버전은 기존 플러그인과 동일하게 `^2.1.0`.
 - `scripts/deploy.mjs`(로컬 심링크)는 수정하지 않는다.
 
@@ -234,10 +234,10 @@ main push 시 빌드하고, vault repo를 PAT로 체크아웃해 publish 스크�
 `.github/workflows/deploy-vault.yml`:
 
 ```yaml
-# main 갱신 시 빌드 산출물을 chanooda/obsidian vault로 배포한다.
+# main 갱신 시 빌드 산출물을 chanooda/ontology vault로 배포한다.
 #
 # 사전 설정(1회):
-#   1. fine-grained PAT 발급 — Repository access: chanooda/obsidian만,
+#   1. fine-grained PAT 발급 — Repository access: chanooda/ontology만,
 #      Permissions: Contents = Read and write.
 #   2. 이 repo Settings → Secrets and variables → Actions에
 #      VAULT_REPO_TOKEN 이라는 이름으로 PAT 저장.
@@ -285,7 +285,7 @@ jobs:
       - name: Checkout vault repo
         uses: actions/checkout@v4
         with:
-          repository: chanooda/obsidian
+          repository: chanooda/ontology
           token: ${{ secrets.VAULT_REPO_TOKEN }}
           path: vault
 
@@ -317,7 +317,7 @@ Expected: `OK` (YAML 파싱 에러 없음).
 git add .github/workflows/deploy-vault.yml
 git commit -m "feat(ci): main 머지 시 vault로 플러그인 배포 워크플로우
 
-build → chanooda/obsidian 체크아웃 → publish 스크립트 → 변경 시 커밋/push.
+build → chanooda/ontology 체크아웃 → publish 스크립트 → 변경 시 커밋/push.
 VAULT_REPO_TOKEN secret 필요.
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
@@ -329,4 +329,4 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 
 1. fine-grained PAT 발급 후 `VAULT_REPO_TOKEN` secret 등록(워크플로우 상단 주석 참고).
 2. 이 브랜치를 main에 머지 → Actions 탭에서 "Deploy plugins to vault" 실행 확인.
-3. `chanooda/obsidian`의 `.obsidian/plugins/daily-calendar`가 심링크가 아닌 실제 파일들로 바뀌었는지, `data.json`이 없는지 확인.
+3. `chanooda/ontology`의 `.obsidian/plugins/daily-calendar`가 심링크가 아닌 실제 파일들로 바뀌었는지, `data.json`이 없는지 확인.

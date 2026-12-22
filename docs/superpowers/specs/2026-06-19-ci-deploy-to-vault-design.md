@@ -1,20 +1,20 @@
-# CI 배포: main 머지 시 chanooda/obsidian vault로 플러그인 배포
+# CI 배포: main 머지 시 chanooda/ontology vault로 플러그인 배포
 
 ## 배경
 
 - 이 모노레포는 Obsidian vault **밖**에 있고, 빌드된 `dist/`를 vault의
   `.obsidian/plugins/<manifest.id>`로 심링크해 로컬에서 사용한다(`scripts/deploy.mjs`).
-- vault인 `chanooda/obsidian`(**private**) 저장소는 `obsidian-git`으로 동기화된다.
+- vault인 `chanooda/ontology`(**private**) 저장소는 `obsidian-git`으로 동기화된다.
   그 안의 `.obsidian/plugins/daily-calendar`, `hello-world`는 현재 로컬 절대경로를
   가리키는 **심링크**로 커밋되어 있다 → 다른 기기/동기화 환경에서는 깨진 링크다.
 - 목표: 모노레포 `main`이 갱신되면 플러그인을 빌드해 **실제 빌드 산출물**을
-  `chanooda/obsidian`의 `.obsidian/plugins/<id>/`에 push한다. 모든 기기에서 동작하게.
+  `chanooda/ontology`의 `.obsidian/plugins/<id>/`에 push한다. 모든 기기에서 동작하게.
 
 ## 결정 사항
 
 - **배포 대상**: `plugins/*` 아래 빌드되는 모든 플러그인(daily-calendar, hello-world).
   새 플러그인 추가 시 자동 포함.
-- **인증**: chanooda/obsidian에 `contents:write` 권한만 가진 fine-grained PAT.
+- **인증**: chanooda/ontology에 `contents:write` 권한만 가진 fine-grained PAT.
   이 repo의 Actions secret `VAULT_REPO_TOKEN`으로 저장.
 - **트리거**: `main`에 push될 때, 경로 필터(`plugins/**`, `packages/**`,
   `pnpm-lock.yaml`, 워크플로우/배포 스크립트 자신)에 해당하는 변경이 있을 때만.
@@ -76,8 +76,8 @@ Job 단계:
 2. `pnpm/action-setup` + `actions/setup-node`(pnpm 캐시).
 3. `pnpm install --frozen-lockfile`.
 4. `pnpm build` (turbo가 모든 `plugins/*/dist` 생성).
-5. `actions/checkout`로 `chanooda/obsidian`을 별도 경로(예: `vault/`)에 체크아웃.
-   `repository: chanooda/obsidian`, `token: ${{ secrets.VAULT_REPO_TOKEN }}`,
+5. `actions/checkout`로 `chanooda/ontology`을 별도 경로(예: `vault/`)에 체크아웃.
+   `repository: chanooda/ontology`, `token: ${{ secrets.VAULT_REPO_TOKEN }}`,
    `path: vault`.
 6. `node scripts/publish-to-vault.mjs vault`.
 7. vault 디렉터리에서 변경이 있을 때만 commit & push:
@@ -89,13 +89,13 @@ Job 단계:
 
 - **화이트리스트** 방식이라 dist에 새 런타임 파일이 생겨도 배포되지 않는다.
 - `data.json`(iCloud 비밀번호 평문 가능)은 명시적으로 배포 제외 + 단위 테스트로 고정.
-- PAT는 `chanooda/obsidian` contents에만 한정.
+- PAT는 `chanooda/ontology` contents에만 한정.
 - 대상 repo는 private.
 
 ## 수동 1회 설정 (사용자)
 
 1. GitHub Settings → Developer settings → Fine-grained personal access tokens 발급.
-   - Repository access: Only `chanooda/obsidian`.
+   - Repository access: Only `chanooda/ontology`.
    - Permissions: Repository permissions → Contents → **Read and write**.
 2. 이 repo Settings → Secrets and variables → Actions → New repository secret.
    - Name: `VAULT_REPO_TOKEN`, Value: 발급한 PAT.

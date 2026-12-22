@@ -1,7 +1,7 @@
-# main 갱신 시 빌드 산출물을 chanooda/obsidian vault로 배포한다.
+# main 갱신 시 빌드 산출물을 chanooda/ontology vault로 배포한다.
 #
 # 사전 설정(1회):
-#   1. fine-grained PAT 발급 — Repository access: chanooda/obsidian만,
+#   1. fine-grained PAT 발급 — Repository access: chanooda/ontology만,
 #      Permissions: Contents = Read and write.
 #   2. 이 repo Settings → Secrets and variables → Actions에
 #      VAULT_REPO_TOKEN 이라는 이름으로 PAT 저장.
@@ -62,7 +62,7 @@ jobs:
       - name: Checkout vault repo
         uses: actions/checkout@v4
         with:
-          repository: chanooda/obsidian
+          repository: chanooda/ontology
           token: ${{ secrets.VAULT_REPO_TOKEN }}
           path: vault
 
