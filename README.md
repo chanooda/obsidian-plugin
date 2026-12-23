@@ -14,12 +14,13 @@ Turborepo + pnpm monorepo for managing multiple Obsidian plugins in one reposito
 │   ├── hello-world/     # Example plugin using @repo/shared
 │   └── mdx-preview/     # .mdx file preview in a sidebar panel (desktop only)
 └── scripts/
-    └── deploy.mjs       # Symlink each plugin's dist/ into your vault
+    └── deploy.mjs       # Symlink each plugin's dist/ into a test vault
 ```
 
 Each plugin builds into its own `dist/` (containing `main.js`, `manifest.json`,
-`styles.css`). The monorepo lives **outside** the Obsidian vault; built plugins are
-linked into the vault with symlinks so Obsidian loads them.
+`styles.css`). The monorepo lives **outside** the Obsidian vault; on
+merge to `main`, CI copies the built files into the real vault and commits them.
+Symlinks are used only for a local test vault, because they break on other machines.
 
 ## Prerequisites
 
@@ -60,7 +61,7 @@ plugin or if a symlink breaks.
 
 - `OBSIDIAN_VAULT` is **required** (no default). If unset, deploy aborts — this
   prevents accidentally linking into the real vault.
-- The production vault (`/Users/chan/Desktop/chanoo`) is **blocked**: even if you
+- The production vault (`../ontology/vault`) is **blocked**: even if you
   point `OBSIDIAN_VAULT` at it, deploy refuses. The real vault is updated only by
   CI on merge to `main` (`.github/workflows/deploy-vault.yml`).
 
@@ -68,7 +69,7 @@ Set the test vault in `.env` (gitignored) once:
 
 ```bash
 # .env
-OBSIDIAN_VAULT=/Users/chan/Desktop/plugin-test
+OBSIDIAN_VAULT=/path/to/plugin-test
 ```
 
 `pnpm deploy:vault` loads `.env` automatically. To target a different test vault

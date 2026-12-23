@@ -208,7 +208,7 @@ remote 계층만 `RemoteClient` 인터페이스 뒤로 추상화되어 있다. `
 
 | 키 | 기본값 | 설명 |
 | --- | --- | --- |
-| `calendarFolder` | `""` | 데일리 노트 루트 폴더(비우면 vault 루트) |
+| `calendarFolder` | `"Calendar"` | 데일리 노트 루트 폴더(비우면 vault 루트) |
 | `icloudUsername` | `""` | Apple ID |
 | `icloudAppPassword` | `""` | 앱 전용 비밀번호 |
 | `googleRefreshToken` | `null` | Google refresh token(연결 시 발급, 미연결이면 null) |

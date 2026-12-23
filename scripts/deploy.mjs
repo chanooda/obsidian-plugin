@@ -1,11 +1,12 @@
 // Symlink each plugin's built dist/ into the Obsidian vault so Obsidian loads it.
-// Vault path: $OBSIDIAN_VAULT, or the default below.
+// Vault path: $OBSIDIAN_VAULT (required).
 import {
 	existsSync,
 	lstatSync,
 	mkdirSync,
 	readFileSync,
 	readdirSync,
+	realpathSync,
 	rmSync,
 	symlinkSync,
 } from "fs";
@@ -18,7 +19,9 @@ const PLUGINS_DIR = join(ROOT, "plugins");
 
 // 실제 배포 vault. 로컬에서 여기로 심링크하면 CI로 배포된 진짜 플러그인과
 // 충돌하므로 차단한다. 실제 배포는 main 머지 시 CI(publish-to-vault.mjs)만 담당.
-const PRODUCTION_VAULT = "/Users/chan/Desktop/chanoo";
+// 작업 폴더에서 이 저장소와 나란히 있는 ontology의 vault다.
+const PRODUCTION_VAULT = resolve(ROOT, "../ontology/vault");
+const real = (p) => (existsSync(p) ? realpathSync(p) : resolve(p));
 
 // OBSIDIAN_VAULT는 필수(default 없음). 미설정 시 실수로 실제 vault에 배포되는 걸 막는다.
 const VAULT = process.env.OBSIDIAN_VAULT;
@@ -28,7 +31,7 @@ if (!VAULT) {
 	process.exit(1);
 }
 
-if (resolve(VAULT) === resolve(PRODUCTION_VAULT)) {
+if (real(VAULT) === real(PRODUCTION_VAULT)) {
 	console.error(`✗ 실제 배포 vault로는 로컬 배포할 수 없습니다: ${VAULT}`);
 	console.error("  실제 플러그인은 main 머지 시 CI가 배포합니다. 로컬에선 테스트 vault만 사용하세요.");
 	process.exit(1);
