@@ -28,6 +28,14 @@ export function selectPublishFiles(distEntries) {
 	return PUBLISH_WHITELIST.filter((file) => distEntries.includes(file));
 }
 
+// 예제 플러그인은 배포하지 않는다.
+const EXCLUDED_PLUGINS = ["hello-world"];
+
+// plugins/ 폴더 이름 중 배포할 것만 고른다(순수 함수).
+export function selectPlugins(names) {
+	return names.filter((name) => !EXCLUDED_PLUGINS.includes(name));
+}
+
 function isSymlink(p) {
 	try {
 		return lstatSync(p).isSymbolicLink();
@@ -51,7 +59,7 @@ function main() {
 	}
 
 	let published = 0;
-	for (const name of readdirSync(PLUGINS_DIR)) {
+	for (const name of selectPlugins(readdirSync(PLUGINS_DIR))) {
 		const pluginDir = join(PLUGINS_DIR, name);
 		const manifestPath = join(pluginDir, "manifest.json");
 		const distDir = join(pluginDir, "dist");

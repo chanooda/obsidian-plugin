@@ -1,4 +1,4 @@
-# main 갱신 시 빌드 산출물을 chanooda/ontology vault로 배포한다.
+# main 갱신 시 빌드 산출물을 chanooda/ontology의 vault/ 폴더로 배포한다.
 #
 # 사전 설정(1회):
 #   1. fine-grained PAT 발급 — Repository access: chanooda/ontology만,
@@ -64,17 +64,17 @@ jobs:
         with:
           repository: chanooda/ontology
           token: ${{ secrets.VAULT_REPO_TOKEN }}
-          path: vault
+          path: ontology
 
       - name: Publish built plugins into vault
-        run: node scripts/publish-to-vault.mjs vault
+        run: node scripts/publish-to-vault.mjs ontology/vault
 
       - name: Commit & push to vault
-        working-directory: vault
+        working-directory: ontology
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .obsidian/plugins
+          git add vault/.obsidian/plugins
           if git diff --cached --quiet; then
             echo "배포할 플러그인 변경 없음."
             exit 0

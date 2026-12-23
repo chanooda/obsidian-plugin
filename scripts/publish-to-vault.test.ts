@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PUBLISH_WHITELIST, selectPublishFiles } from "./publish-to-vault.mjs";
+import { PUBLISH_WHITELIST, selectPlugins, selectPublishFiles } from "./publish-to-vault.mjs";
 
 describe("selectPublishFiles", () => {
 	it("화이트리스트 파일만 통과시킨다", () => {
@@ -20,5 +20,14 @@ describe("selectPublishFiles", () => {
 	it("dist에 없는 선택적 파일은 건너뛴다", () => {
 		const entries = ["main.js", "manifest.json"]; // styles.css 없음
 		expect(selectPublishFiles(entries)).toEqual(["main.js", "manifest.json"]);
+	});
+});
+
+describe("selectPlugins", () => {
+	it("예제 플러그인은 배포하지 않는다", () => {
+		expect(selectPlugins(["daily-calendar", "hello-world", "mdx-preview"])).toEqual([
+			"daily-calendar",
+			"mdx-preview",
+		]);
 	});
 });
