@@ -18,8 +18,7 @@ Turborepo + pnpm monorepo for managing multiple Obsidian plugins in one reposito
 ```
 
 Each plugin builds into its own `dist/` (containing `main.js`, `manifest.json`,
-`styles.css`). The monorepo lives **outside** the Obsidian vault; on
-merge to `main`, CI copies the built files into the real vault and commits them.
+`styles.css`). The monorepo lives **outside** the Obsidian vault.
 Symlinks are used only for a local test vault, because they break on other machines.
 
 ## Prerequisites
@@ -38,8 +37,7 @@ rather than the public npm registry. The root `.npmrc` maps the `@chanooda`
 scope to `https://npm.pkg.github.com` and authenticates via the
 `GITHUB_AUTH_TOKEN` environment variable. Set a GitHub token with `read:packages`
 scope as `GITHUB_AUTH_TOKEN` in your shell (or `~/.npmrc`) before running
-`pnpm install`. CI authenticates automatically with an injected token
-(`packages: read`).
+`pnpm install`.
 
 ## Common commands
 
@@ -60,10 +58,9 @@ plugin or if a symlink breaks.
 `<vault>/.obsidian/plugins/<manifest.id>`. **Local deploy is for testing only.**
 
 - `OBSIDIAN_VAULT` is **required** (no default). If unset, deploy aborts — this
-  prevents accidentally linking into the real vault.
-- The production vault (`../ontology/vault`) is **blocked**: even if you
-  point `OBSIDIAN_VAULT` at it, deploy refuses. The real vault is updated only by
-  CI on merge to `main` (`.github/workflows/deploy-vault.yml`).
+  prevents accidentally linking into the wrong vault.
+- Deploy **replaces** `<vault>/.obsidian/plugins/<manifest.id>`, including its saved
+  settings (`data.json`). Do not point it at a vault you use every day.
 
 Set the test vault in `.env` (gitignored) once:
 

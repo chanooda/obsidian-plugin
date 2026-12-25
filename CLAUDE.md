@@ -39,13 +39,12 @@ OBSIDIAN_VAULT=/path pnpm deploy:vault   # 다른 테스트 vault로 1회 지정
 
 - 루트 `.npmrc`가 `@chanooda:registry=https://npm.pkg.github.com`로 스코프를 매핑하고 `${GITHUB_AUTH_TOKEN}`으로 인증한다.
 - `read:packages` 권한의 GitHub 토큰을 환경변수 `GITHUB_AUTH_TOKEN`으로 셸(또는 `~/.npmrc`)에 설정해야 한다.
-- CI는 워크플로에 주입된 토큰(`packages: read`)으로 자동 인증한다. 자세한 내용은 `plugins/mdx-preview/CLAUDE.md` 참고.
+- 자세한 내용은 `plugins/mdx-preview/CLAUDE.md` 참고.
 
 ### 테스트 vault 규칙 (로컬 배포는 테스트 전용)
 
-- **로컬 `deploy.mjs`는 테스트 vault 전용이다.** 실제 플러그인은 main 머지 시 CI(`.github/workflows/deploy-vault.yml` → `publish-to-vault.mjs`)만 배포한다.
-- `OBSIDIAN_VAULT`는 **필수**(default 없음). 미설정 시 배포가 중단된다 — 실수로 실제 vault에 심링크되는 걸 막기 위함.
-- 실제 배포 vault(`../ontology/vault`)는 **차단**된다. `OBSIDIAN_VAULT`로 명시해도 거부한다(`deploy.mjs`의 `PRODUCTION_VAULT`).
+- **로컬 `deploy.mjs`는 테스트 vault 전용이다.** 같은 이름의 플러그인 폴더를 저장된 설정(`data.json`)까지 지우고 바꾸므로, 매일 쓰는 vault에는 쓰지 않는다.
+- `OBSIDIAN_VAULT`는 **필수**(default 없음). 미설정 시 배포가 중단된다 — 실수로 엉뚱한 vault에 심링크되는 걸 막기 위함.
 - 테스트 vault 경로는 `.env`(gitignore됨)에 `OBSIDIAN_VAULT=...`로 둔다. `deploy:vault`가 `--env-file-if-exists=.env`로 자동 로드한다.
 - 일상 작업은 `deploy:vault`로 심링크를 한 번 건 뒤 `pnpm dev`(watch 빌드)로 한다. 심링크는 `dist/`를 가리키므로 dev가 다시 빌드하면 Obsidian에 반영된다(리로드 필요). 새 플러그인 추가/심링크 깨짐 시에만 `deploy:vault`를 다시 실행한다.
 
